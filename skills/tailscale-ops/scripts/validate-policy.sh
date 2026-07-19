@@ -8,6 +8,8 @@ CRED_FILE="${HOME}/.config/claude-homelab/credentials.env"
 
 : "${TAILSCALE_API_KEY:?✗ TAILSCALE_API_KEY not set. → Run: bash ~/.claude/skills/tailscale-ops/scripts/setup.sh}"
 TAILNET="${TAILSCALE_TAILNET:--}"
+# Headscale users: point this at your instance, e.g. https://headscale.example.com
+API_BASE="${TAILSCALE_API_BASE:-https://api.tailscale.com}"
 
 if [ $# -ne 1 ] || [ ! -f "${1:-}" ]; then
   echo "✗ Usage: $(basename "$0") <policy-file.hujson>"
@@ -18,7 +20,7 @@ POLICY_FILE="$1"
 echo "→ Validating $POLICY_FILE against tailnet '$TAILNET'..."
 
 HTTP_CODE=$(curl -sS -o /tmp/ts-validate-out.$$ -w "%{http_code}" \
-  -X POST "https://api.tailscale.com/api/v2/tailnet/${TAILNET}/acl/validate" \
+  -X POST "${API_BASE}/api/v2/tailnet/${TAILNET}/acl/validate" \
   -H "Authorization: Bearer ${TAILSCALE_API_KEY}" \
   -H "Content-Type: application/hujson" \
   --data-binary "@${POLICY_FILE}")

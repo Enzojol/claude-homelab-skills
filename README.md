@@ -52,16 +52,32 @@ Claude Code ──reads──▶ SKILL.md (workflows + guardrails)
 ## Quick start
 
 ```bash
-git clone https://github.com/Enzojol/claude-homelab-skills.git && bash claude-homelab-skills/install.sh
+curl -fsSL https://raw.githubusercontent.com/Enzojol/claude-homelab-skills/main/install.sh | bash
 # then open Claude Code and type:  /homelab
 # and follow the guide.
 ```
 
-(Once the repo is public, `curl -fsSL https://raw.githubusercontent.com/Enzojol/claude-homelab-skills/main/install.sh | bash` also works.)
+(Or clone first: `git clone https://github.com/Enzojol/claude-homelab-skills.git && bash claude-homelab-skills/install.sh`.)
+
+Needs: macOS or Linux, [Claude Code](https://claude.com/claude-code), `curl`, `jq`, `git`. Nothing else.
 
 `/homelab` shows connection status per service, and for anything not yet
 configured, tells you exactly where to create the token and which command
-to run **in your own terminal** — the secret never enters the conversation.
+to run **in your own terminal** — the secret never enters the conversation:
+
+```
+Homelab Skills — Status
+─────────────────────────
+Proxmox    ✓ connected — pve 9.1.1, 3 VMs, 2 containers
+Tailscale  ✗ not configured
+
+Tailscale setup
+  1. Create token: Admin console → Settings → Keys → API access token
+  2. → Run in YOUR terminal (not here): bash ~/.claude/skills/tailscale-ops/scripts/setup.sh
+     (your token stays out of the chat)
+
+→ Next: run Tailscale setup.sh in your terminal, then re-run /homelab
+```
 
 ## What the validation workflow looks like
 
@@ -103,11 +119,17 @@ Ask: *"delete VM 104"*
 
 ## Plugin install (alternative)
 
-The repo also ships a Claude Code plugin manifest (`.claude-plugin/`), so
-it can be installed as a plugin once added to a marketplace:
+The repo doubles as a Claude Code plugin marketplace, so this works too:
 
 ```
-/plugin install claude-homelab-skills
+/plugin marketplace add Enzojol/claude-homelab-skills
+/plugin install claude-homelab-skills@claude-homelab-skills
+```
+
+## Uninstall
+
+```bash
+bash uninstall.sh   # asks before touching your credentials
 ```
 
 ## Author

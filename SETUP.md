@@ -44,6 +44,9 @@ Both copy `skills/` → `~/.claude/skills/`, the `/homelab` command →
 `~/.claude/commands/`, and the canonical `setup.sh` →
 `~/.config/claude-homelab/setup.sh`.
 
+**Update** = re-run either method — old copies are replaced cleanly,
+credentials untouched.
+
 ## Creating the tokens
 
 ⚠ Both consoles show the secret **only once**, at creation time. Have the
@@ -98,6 +101,7 @@ PROXMOX_TOKEN_SECRET=…
 PROXMOX_VERIFY_TLS=false
 TAILSCALE_API_KEY=tskey-api-…
 TAILSCALE_TAILNET=-
+TAILSCALE_API_BASE=        # optional — headscale users point this at their instance
 ```
 
 Rule enforced by both skills: **if a token is ever pasted into the chat,
@@ -120,8 +124,14 @@ Conversation history is not a secret store.
 ## Uninstall
 
 ```bash
+bash uninstall.sh
+```
+
+Removes skills and the `/homelab` command, then asks before deleting
+`~/.config/claude-homelab` (that one holds your credentials). Manual
+equivalent:
+
+```bash
 rm -rf ~/.claude/skills/tailscale-ops ~/.claude/skills/proxmox-ops \
        ~/.claude/commands/homelab.md ~/.config/claude-homelab
 ```
-
-(The last path contains your credentials — that's the point.)

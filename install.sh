@@ -5,7 +5,6 @@
 #   or from a clone: bash install.sh
 set -euo pipefail
 
-REPO_RAW="https://raw.githubusercontent.com/Enzojol/claude-homelab-skills/main"
 SKILLS_DIR="${HOME}/.claude/skills"
 CMDS_DIR="${HOME}/.claude/commands"
 CONF_DIR="${HOME}/.config/claude-homelab"
@@ -19,23 +18,21 @@ if [ -n "${BASH_SOURCE:-}" ] && [ -f "${BASH_SOURCE[0]:-}" ]; then
   [ -d "${CAND}/skills/tailscale-ops" ] && SRC="$CAND"
 fi
 
-if [ -n "$SRC" ]; then
-  # Local install from checkout
-  cp -R "${SRC}/skills/tailscale-ops" "$SKILLS_DIR/"
-  cp -R "${SRC}/skills/proxmox-ops" "$SKILLS_DIR/"
-  cp "${SRC}/.claude/commands/homelab.md" "$CMDS_DIR/"
-  cp "${SRC}/scripts/setup.sh" "${CONF_DIR}/setup.sh"
-else
+if [ -z "$SRC" ]; then
   # Remote install: shallow-clone to temp (curl-per-file is fragile)
   command -v git >/dev/null 2>&1 || { echo "✗ git required for remote install."; exit 1; }
   TMP=$(mktemp -d)
   trap 'rm -rf "$TMP"' EXIT
   git clone --depth 1 --quiet "https://github.com/Enzojol/claude-homelab-skills.git" "$TMP"
-  cp -R "${TMP}/skills/tailscale-ops" "$SKILLS_DIR/"
-  cp -R "${TMP}/skills/proxmox-ops" "$SKILLS_DIR/"
-  cp "${TMP}/.claude/commands/homelab.md" "$CMDS_DIR/"
-  cp "${TMP}/scripts/setup.sh" "${CONF_DIR}/setup.sh"
+  SRC="$TMP"
 fi
+
+# Remove old copies first so upgrades never leave stale files behind
+rm -rf "${SKILLS_DIR}/tailscale-ops" "${SKILLS_DIR}/proxmox-ops"
+cp -R "${SRC}/skills/tailscale-ops" "$SKILLS_DIR/"
+cp -R "${SRC}/skills/proxmox-ops" "$SKILLS_DIR/"
+cp "${SRC}/.claude/commands/homelab.md" "$CMDS_DIR/"
+cp "${SRC}/scripts/setup.sh" "${CONF_DIR}/setup.sh"
 
 chmod +x "${SKILLS_DIR}/tailscale-ops/scripts/"*.sh \
          "${SKILLS_DIR}/proxmox-ops/scripts/"*.sh \

@@ -26,6 +26,7 @@ falling back to environment variables. Expected variables:
 ```
 TAILSCALE_API_KEY=tskey-api-...
 TAILSCALE_TAILNET=-        # "-" means the default tailnet of the key
+TAILSCALE_API_BASE=        # optional — set for headscale (e.g. https://headscale.example.com)
 ```
 
 **If credentials are missing or a request returns 401:** do not improvise.
