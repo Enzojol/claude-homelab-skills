@@ -1,0 +1,15 @@
+{
+  "name": "claude-homelab-skills",
+  "description": "Safety and orchestration layer for homelab administration: tailscale-ops (ACL validation, anti-lockout, connectivity runbooks) and proxmox-ops (snapshot-before-write, UPID polling, storage/VM runbooks).",
+  "version": "0.1.0",
+  "author": {
+    "name": "Enzo",
+    "url": "https://github.com/Enzojol"
+  },
+  "homepage": "https://github.com/Enzojol/claude-homelab-skills",
+  "repository": "https://github.com/Enzojol/claude-homelab-skills",
+  "license": "MIT",
+  "keywords": ["homelab", "tailscale", "proxmox", "vpn", "virtualization", "acl", "lxc"],
+  "commands": ["./.claude/commands/homelab.md"],
+  "skills": ["./skills/tailscale-ops", "./skills/proxmox-ops"]
+}

@@ -1,0 +1,119 @@
+# claude-homelab-skills
+
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![Claude Code](https://img.shields.io/badge/Claude_Code-skills-orange)
+![Shell](https://img.shields.io/badge/scripts-bash-green)
+
+**The safety and orchestration layer your homelab AI is missing.**
+
+Two Claude Code skills — `tailscale-ops` and `proxmox-ops` — that give
+Claude *judgment*, not just tools.
+
+## The problem
+
+There are 8+ Tailscale MCP servers and 6+ Proxmox ones, some exposing 120
+raw tools. They give Claude **hands** — none give it **judgment**. Nothing
+stops it from applying an ACL policy that locks you out of your own
+tailnet, or deleting a VM without checking for a backup.
+
+These skills encode the workflows an experienced operator uses:
+
+- **Validation before application** — every Tailscale policy change goes
+  through `GET current → diff → /acl/validate → user confirmation → apply`,
+  with ETag concurrency protection.
+- **Lockout prevention** — before applying any policy, verify the admin
+  keeps access (policy `tests` assertions do the proving). In doubt: refuse.
+- **Snapshot-before-write** — destructive Proxmox operations require a
+  fresh snapshot or verified recent backup, the exact command shown, and
+  explicit confirmation. UPID tasks are polled to completion — success is
+  never announced from an accepted request.
+- **Ordered diagnostic runbooks** — "subnet router not routing" walks
+  advertised-vs-approved routes → IP forwarding → client flags → route
+  conflicts → firewall, in the order that finds the cause fastest.
+- **Zero-friction onboarding** — one install command, one `/homelab` hub,
+  one guided `setup.sh`. Your API tokens never touch the chat.
+
+## Zero-install philosophy
+
+No Node, no Docker, no MCP server process. A skill is a folder of markdown
+and bash; the only runtime dependencies are `curl` and `jq`. Credentials
+live in one `chmod 600` file.
+
+```
+Claude Code ──reads──▶ SKILL.md (workflows + guardrails)
+     │
+     └──runs──▶ scripts/*.sh ──curl──▶ Tailscale / Proxmox API
+                     ▲
+                     └── ~/.config/claude-homelab/credentials.env (600)
+```
+
+## Quick start
+
+```bash
+git clone https://github.com/Enzojol/claude-homelab-skills.git && bash claude-homelab-skills/install.sh
+# then open Claude Code and type:  /homelab
+# and follow the guide.
+```
+
+(Once the repo is public, `curl -fsSL https://raw.githubusercontent.com/Enzojol/claude-homelab-skills/main/install.sh | bash` also works.)
+
+`/homelab` shows connection status per service, and for anything not yet
+configured, tells you exactly where to create the token and which command
+to run **in your own terminal** — the secret never enters the conversation.
+
+## What the validation workflow looks like
+
+Ask: *"open port 8096 on my media server to my family group"*
+
+1. Claude reads your current policy (HuJSON, comments preserved).
+2. Shows you a **unified diff** — not a rewritten file.
+3. Runs it through `POST /acl/validate` and shows the verdict.
+4. Verifies your admin devices still have access (anti-lockout check,
+   backed by a policy `tests` assertion).
+5. Applies **only after you confirm the diff** — with `If-Match` so a
+   concurrent edit fails instead of being silently overwritten.
+
+Ask: *"delete VM 104"*
+
+1. Claude checks for a recent backup of 104 — none? It proposes one first.
+2. Shows the exact API call it intends to make.
+3. Waits for your confirmation.
+4. Polls the task (UPID) to its final state before reporting the result.
+
+## Comparison
+
+| | claude-homelab-skills | MCP servers (various) | 0oAstro/tailscale-skill | 3shn/skill-proxmox |
+|---|---|---|---|---|
+| Runtime deps | curl + jq | Node/Docker + running process | curl + jq | none (advisory) |
+| Policy validate-before-apply | ✓ mandatory workflow | ✗ raw tool | ✓ available | n/a |
+| Anti-lockout verification | ✓ refuses on doubt | ✗ | ✗ | n/a |
+| Ordered diagnostic runbooks | ✓ | ✗ | ✗ | partial |
+| UPID poll-to-completion | ✓ mandatory | varies | n/a | ✗ |
+| Guided credential onboarding | ✓ /homelab + setup.sh | manual env vars | manual env vars | manual |
+| Secrets kept out of chat | ✓ by design | depends | depends | depends |
+
+## Documentation
+
+- [SETUP.md](SETUP.md) — how it works in detail, token creation with full
+  UI paths, privilege escalation for write operations, troubleshooting.
+- `skills/*/references/` — official Tailscale docs pinned with retrieval
+  dates, Proxmox CLI cheatsheet.
+
+## Plugin install (alternative)
+
+The repo also ships a Claude Code plugin manifest (`.claude-plugin/`), so
+it can be installed as a plugin once added to a marketplace:
+
+```
+/plugin install claude-homelab-skills
+```
+
+## Author
+
+**Enzo** ([@Enzojol](https://github.com/Enzojol)) — built and tested
+against a real homelab: Proxmox VE on a WTR Pro mini-PC (Ryzen 7840HS,
+32 GB DDR5, dual NVMe) and a personal Tailscale tailnet.
+
+## License
+
+[MIT](LICENSE) © Enzo
