@@ -11,12 +11,14 @@ Claude *judgment*, not just tools.
 
 ## The problem
 
-There are 8+ Tailscale MCP servers and 6+ Proxmox ones, some exposing 120
-raw tools. They give Claude **hands** — none give it **judgment**. Nothing
+I wanted Claude to manage my tailnet and my Proxmox box. What I found:
+8+ Tailscale MCP servers and 6+ Proxmox ones, some exposing 120 raw
+tools. They give Claude **hands** — none give it **judgment**. Nothing
 stops it from applying an ACL policy that locks you out of your own
 tailnet, or deleting a VM without checking for a backup.
 
-These skills encode the workflows an experienced operator uses:
+So I wrote down the workflows I'd want anyone — human or AI — to follow
+on my own infra:
 
 - **Validation before application** — every Tailscale policy change goes
   through `GET current → diff → /acl/validate → user confirmation → apply`,
@@ -110,9 +112,11 @@ it can be installed as a plugin once added to a marketplace:
 
 ## Author
 
-**Enzo** ([@Enzojol](https://github.com/Enzojol)) — built and tested
-against a real homelab: Proxmox VE on a WTR Pro mini-PC (Ryzen 7840HS,
-32 GB DDR5, dual NVMe) and a personal Tailscale tailnet.
+I'm Enzo ([@Enzojol](https://github.com/Enzojol)). I built and tested
+this against my own homelab — Proxmox VE on a Ryzen 7840HS mini-PC
+running my LXC fleet, plus my personal Tailscale tailnet. Every workflow
+in here is one I actually run, not a mock: the snapshot-before-write
+rule exists because it's my containers on the line.
 
 ## License
 
