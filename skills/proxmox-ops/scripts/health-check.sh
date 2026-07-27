@@ -4,6 +4,7 @@
 set -uo pipefail
 
 CRED_FILE="${HOME}/.config/claude-homelab/credentials.env"
+# shellcheck source=/dev/null
 [ -f "$CRED_FILE" ] && . "$CRED_FILE"
 
 : "${PROXMOX_HOST:?✗ PROXMOX_HOST not set. → Run: bash ~/.claude/skills/proxmox-ops/scripts/setup.sh}"
@@ -29,7 +30,6 @@ echo "Proxmox Health — PVE ${VERSION}"
 echo "──────────────────────────────"
 
 # Nodes
-ISSUES=0
 NODES=$(api /nodes)
 echo "$NODES" | jq -r '.data[] | [.node, .status, ((.cpu // 0)*100|floor|tostring)+"%", ((.mem // 0)/(.maxmem // 1)*100|floor|tostring)+"% mem"] | @tsv' |
 while IFS=$'\t' read -r node status cpu mem; do

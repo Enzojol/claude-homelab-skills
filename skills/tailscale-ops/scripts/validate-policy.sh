@@ -4,6 +4,7 @@
 set -euo pipefail
 
 CRED_FILE="${HOME}/.config/claude-homelab/credentials.env"
+# shellcheck source=/dev/null
 [ -f "$CRED_FILE" ] && . "$CRED_FILE"
 
 : "${TAILSCALE_API_KEY:?✗ TAILSCALE_API_KEY not set. → Run: bash ~/.claude/skills/tailscale-ops/scripts/setup.sh}"
