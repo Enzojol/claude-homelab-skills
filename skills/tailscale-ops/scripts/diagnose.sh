@@ -70,7 +70,7 @@ if [ -n "$PEER" ]; then
 
   echo "→ Pinging (watch for DERP → direct upgrade)..."
   PING_OUT=$(tailscale ping -c 6 "$PEER" 2>&1 | tail -3)
-  echo "$PING_OUT" | sed 's/^/  /'
+  echo "  ${PING_OUT//$'\n'/$'\n  '}"
   if echo "$PING_OUT" | grep -q 'via DERP'; then
     echo "! Connection relayed via DERP ($P_RELAY) — works but slower."
     echo "  Remediation order:"
