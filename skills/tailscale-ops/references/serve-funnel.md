@@ -1,5 +1,5 @@
 <!-- Sources: https://tailscale.com/docs/reference/tailscale-cli/serve.md + https://tailscale.com/docs/features/tailscale-funnel.md -->
-<!-- Retrieved: 2026-07-19 -->
+<!-- Retrieved: 2026-12-09 -->
 
 # tailscale serve command
 
@@ -15,33 +15,33 @@ Last validated Jan 26, 2026
 tailscale serve [flags] <target>
 ```
 
-You can also choose to use [Tailscale Funnel][kb-funnel] with the [`tailscale funnel`][kb-tailscale-funnel] command to expose your service publicly, open to the entire internet.
+You can also choose to use [Tailscale Funnel][docs-funnel] with the [`tailscale funnel`][docs-tailscale-funnel] command to expose your service publicly, open to the entire internet.
 
 Subcommands:
 
 * [`status`][ar-get-the-status] Gets the status
 * [`reset`][ar-reset-tailscale-serve] Resets the configuration
-* [`drain`][ar-drain] Drain a [Service][kb-tailscale-services]
-* [`advertise`][ar-advertise] Advertise a [Service][kb-tailscale-services]
-* [`get-config`][ar-get-config] Get [Service][kb-tailscale-services] configuration
-* [`set-config`][ar-set-config] Set [Service][kb-tailscale-services] configuration
+* [`drain`][ar-drain] Drain a [Service][docs-tailscale-services]
+* [`advertise`][ar-advertise] Advertise a [Service][docs-tailscale-services]
+* [`get-config`][ar-get-config] Get [Service][docs-tailscale-services] configuration
+* [`set-config`][ar-set-config] Set [Service][docs-tailscale-services] configuration
 
-For various use cases and examples, refer to [Tailscale Serve examples][kb-serve-examples].
+For various use cases and examples, refer to [Tailscale Serve examples][docs-serve-examples].
 
 ## Serve command flags
 
 Available flags:
 
-* `--accept-app-caps=<capability-1,capability-2,...>` [App capabilities][kb-grants-app-capabilities] to forward to the server (specify multiple capabilities with a comma-separated list).
+* `--accept-app-caps=<capability-1,capability-2,...>` [App capabilities][docs-grants-app-capabilities] to forward to the server (specify multiple capabilities with a comma-separated list).
 * `--bg` Determines whether the command should run as a background process.
 * `--http=<port>` Expose an HTTP server at the specified port.
 * `--https=<port>` Expose an HTTPS server at the specified port (default).
 * `--proxy-protocol=<version>` PROXY protocol version (1 or 2) for TCP forwarding.
-* `--service=<virtual-ip>` Serve for a [Tailscale Service][kb-tailscale-services] with a distinct virtual IP instead of the device's IP address.
+* `--service=<virtual-ip>` Serve for a [Tailscale Service][docs-tailscale-services] with a distinct virtual IP instead of the device's IP address.
 * `--set-path=<path>` Appends the specified path to the base URL for accessing the underlying service.
 * `--tcp=<port>` Expose a TCP forwarder to forward TCP packets at the specified port.
 * `--tls-terminated-tcp=<port>` Expose a TCP forwarder to forward TLS-terminated TCP packets at the specified port.
-* `--tun` Configure a [Layer 3 Service][kb-l3-services] to forward all traffic to the local machine (default false); only supported for Services.
+* `--tun` Configure a [Layer 3 Service][docs-l3-services] to forward all traffic to the local machine (default false); only supported for Services.
 * `--yes` Update without interactive prompts.
 
 The `tailscale serve` command accepts a target that can be a file, directory, text, or most commonly, the location to a service running on the local device. You can write the location to the local service as a port number (for example, `3000`), a partial URL (for example, `localhost:3000`), or a full URL including a path (for example, `tcp://localhost:3000/foo`, `https+insecure://localhost:3000/foo`).
@@ -57,7 +57,7 @@ The `serve` offers an HTTPS and HTTP server that has a few modes: a reverse prox
 
 * `--https=<port>` or `http=<port>` Specifies the port to listen on
 
-* `--set-path` Is a slash-separated URL path. The root-level mount point would be `/` and would be matched by making a request to `https://my-node.example.ts.net/`, for example. For more information on how these path patterns are matched, refer to the Go [ServeMux][xt-go-servmux] documentation. Our mount points behave similarly.
+* `--set-path` Is a slash-separated URL path. The root-level mount point would be `/` and would be matched by making a request to `https://my-node.example.ts.net/`, for example. For more information on how these path patterns are matched, refer to the Go [ServeMux][xt-go-servemux] documentation. Our mount points behave similarly.
 
 * `<target>` Serve provides 4 options for serving content: an HTTP reverse proxy, a file, a directory, and static text. A reverse proxy lets you forward requests to a local HTTP web server. Providing a local file path provides the ability to serve files or directories of files. Serving static text is available mostly for debugging purposes and serves a static response.
 
@@ -77,9 +77,15 @@ The `serve` offers an HTTPS and HTTP server that has a few modes: a reverse prox
 
     Provide a full, absolute path to the file or directory of files you wish to serve. If you specify a directory, this renders a directory listing with links to files and subdirectories.
 
-    Example: `tailscale serve /home/alice/blog/index.html`
+    Serving a file or directory requires root. Forwarding a port does not require root.
 
-    Due to macOS app sandbox limitations, this option only works when using Tailscale's [open source variant][kb-macos-variants]. If you've installed Tailscale on macOS through the Mac App Store or as a Standalone variant system extension, you can use Serve to share ports but not files or directories.
+    * On Linux and on the [open source variant][docs-macos-variants] of the Tailscale client for macOS, run the command with `sudo`.
+    * On Windows, run the command from an Administrator console.
+    * The `tailscaled` daemon runs as root and opens the file itself, so the user who configures the file server must already be root.
+
+    Example: `sudo tailscale serve /home/alice/blog/index.html`
+
+    Due to macOS app sandbox limitations, this option only works when using Tailscale's [open source variant][docs-macos-variants]. If you've installed Tailscale on macOS through the Mac App Store or as a Standalone variant system extension, you can use Serve to share ports but not files or directories.
 
   * **Static text server**
 
@@ -192,20 +198,20 @@ To clear out the current `tailscale serve` configuration, use the `reset` subcom
 If this command turned on a server:
 
 ```shell
-tailscale serve --https=443 /home/alice/blog/index.html
+sudo tailscale serve --https=443 /home/alice/blog/index.html
 ```
 
 You can turn it off by running:
 
 ```shell
-tailscale serve --https=443 /home/alice/blog/index.html off
+sudo tailscale serve --https=443 /home/alice/blog/index.html off
 ```
 
 You can omit the `<target>` argument, so these 2 commands are equivalent:
 
 ```shell
-tailscale serve --https=443 --set-path=/foo /home/alice/blog/index.html off
-tailscale serve --https=443 --set-path=/foo off
+sudo tailscale serve --https=443 --set-path=/foo /home/alice/blog/index.html off
+sudo tailscale serve --https=443 --set-path=/foo off
 ```
 
 ## Get service configuration
@@ -214,7 +220,7 @@ tailscale serve --https=443 --set-path=/foo off
 tailscale serve get-config <file> [flags]
 ```
 
-Get the configuration for [Services][kb-tailscale-services] that this node is currently hosting in a format that can later be provided to `set-config`. This can be used to declare the configuration for a service host.
+Get the configuration for [Services][docs-tailscale-services] that this node is currently hosting in a format that can later be provided to `set-config`. This can be used to declare the configuration for a service host.
 
 Available flags:
 
@@ -227,7 +233,7 @@ Available flags:
 tailscale serve set-config <file> [flags]
 ```
 
-Read the provided [configuration file][kb-tailscale-services-configuration-file] and use it to declare the configuration for either a single [Service][kb-tailscale-services] or for all Services that this node is hosting.
+Read the provided [configuration file][docs-tailscale-services-configuration-file] and use it to declare the configuration for either a single [Service][docs-tailscale-services] or for all Services that this node is hosting.
 
 * `--all` Apply configuration to all services.
 * `--service=<name>` Apply configuration to a specific service.
@@ -238,7 +244,7 @@ Read the provided [configuration file][kb-tailscale-services-configuration-file]
 tailscale serve drain <service>
 ```
 
-Drain a [Service][kb-tailscale-services] from the current node.
+Drain a [Service][docs-tailscale-services] from the current node.
 
 Use this command to gracefully remove a Service from the current node without disrupting existing connections. No new connections will be accepted, but existing connections will continue to work until they are closed.
 
@@ -250,7 +256,7 @@ Use this command to gracefully remove a Service from the current node without di
 tailscale serve advertise <service>
 ```
 
-Advertise this node as a [Service][kb-tailscale-services] host for the tailnet.
+Advertise this node as a [Service][docs-tailscale-services] host for the tailnet.
 
 This command can be useful to bring a Service host back online after it has been [drained][ar-drain]. This is not needed if you are using `tailscale serve` to initialize a Service.
 
@@ -262,13 +268,13 @@ Available flags:
 
 ## Effects of rebooting and restarting
 
-If you use the `tailscale serve` command with the [`-bg`][ar-serve-command-flags] flag, it runs persistently in the background until you [disable][ar-disable-tailscale-serve] it. When you reboot the device or restart Tailscale from the command line using [`tailscale down`][kb-cli-down] and [`tailscale up`][kb-cli-up], Serve automatically resumes sharing.
+If you use the `tailscale serve` command with the [`-bg`][ar-serve-command-flags] flag, it runs persistently in the background until you [disable][ar-disable-tailscale-serve] it. When you reboot the device or restart Tailscale from the command line using [`tailscale down`][docs-cli-down] and [`tailscale up`][docs-cli-up], Serve automatically resumes sharing.
 
 If you use the `tailscale serve` command without the `-bg` flag, then reboot the device or restart Tailscale from the command line, you must restart Serve manually to resume sharing.
 
 > **Note:**
 >
-> When you use the `tailscale serve` command with [Tailscale Services][kb-tailscale-services], it runs in the background by default.
+> When you use the `tailscale serve` command with [Tailscale Services][docs-tailscale-services], it runs in the background by default.
 
 [ar-advertise]: #advertise
 
@@ -276,39 +282,39 @@ If you use the `tailscale serve` command without the `-bg` flag, then reboot the
 
 [ar-drain]: #drain
 
-[ar-get-config]: #get-service-config
+[ar-get-config]: #get-service-configuration
 
 [ar-get-the-status]: #get-the-status
 
 [ar-reset-tailscale-serve]: #reset-tailscale-serve
 
-[ar-set-config]: #set-service-config
+[ar-set-config]: #set-service-configuration
 
 [ar-serve-command-flags]: #serve-command-flags
 
-[kb-cli-down]: /docs/reference/tailscale-cli#down
+[docs-cli-down]: /docs/reference/tailscale-cli#down
 
-[kb-cli-up]: /docs/reference/tailscale-cli#up
+[docs-cli-up]: /docs/reference/tailscale-cli#up
 
-[kb-funnel]: /docs/features/tailscale-funnel
+[docs-funnel]: /docs/features/tailscale-funnel
 
-[kb-grants-app-capabilities]: /docs/features/access-control/grants/grants-app-capabilities
+[docs-grants-app-capabilities]: /docs/features/access-control/grants/grants-app-capabilities
 
-[kb-l3-services]: /docs/features/tailscale-services#layer-3-endpoints-network-layer
+[docs-l3-services]: /docs/features/tailscale-services#layer-3-endpoints-network-layer
 
-[kb-macos-variants]: /docs/concepts/macos-variants
+[docs-macos-variants]: /docs/concepts/macos-variants
 
-[kb-serve-examples]: /docs/reference/examples/serve
+[docs-serve-examples]: /docs/reference/examples/serve
 
-[kb-tailscale-funnel]: /docs/reference/tailscale-cli/funnel
+[docs-tailscale-funnel]: /docs/reference/tailscale-cli/funnel
 
-[kb-tailscale-services-configuration-file]: /docs/reference/tailscale-services-configuration-file
+[docs-tailscale-services-configuration-file]: /docs/reference/tailscale-services-configuration-file
 
-[kb-tailscale-services]: /docs/features/tailscale-services
+[docs-tailscale-services]: /docs/features/tailscale-services
 
 [xt-gh-tailscale-issue-18289]: https://github.com/tailscale/tailscale/issues/18289
 
-[xt-go-servmux]: https://pkg.go.dev/net/http#ServeMux
+[xt-go-servemux]: https://pkg.go.dev/net/http#ServeMux
 
 [xt-haproxy-proxy-protocol]: https://www.haproxy.com/blog/use-the-proxy-protocol-to-preserve-a-clients-ip-address
 
@@ -326,7 +332,7 @@ Tailscale Funnel lets you route traffic from the broader internet to a local ser
 
 > **Tip:**
 >
-> If you'd like to share local services only with other devices in your tailnet, use [Tailscale Serve][kb-serve] instead. Also check out [Funnel vs. sharing][kb-funnel-vs-sharing].
+> If you'd like to share local services only with other devices in your tailnet, use [Tailscale Serve][docs-serve] instead. Also check out [Funnel vs. sharing][docs-funnel-vs-sharing].
 
 > **Note:**
 >
@@ -338,9 +344,9 @@ Explore the following topics to find more information about Tailscale Funnel:
 
 * [Get started with Funnel][ar-get-started]
 * [How Funnel works][ar-how-funnel-works]
-* [The `tailscale funnel` command][kb-tailscale-funnel]
+* [The `tailscale funnel` command][docs-tailscale-funnel]
 * [Troubleshoot Funnel][ar-troubleshoot-funnel]
-* [Funnel examples][kb-funnel-examples]
+* [Funnel examples][docs-funnel-examples]
 
 ## How Funnel works
 
@@ -371,7 +377,7 @@ When a device tries to access a Funnel URL, it first contacts public DNS servers
 
 After receiving the request, the Funnel relay server creates a TCP proxy to your device over Tailscale. This proxy acts as an encrypted relay between the Funnel relay server and your device. It ensures that your device's IP address is never exposed to the internet.
 
-Funnel relay servers do not decrypt the traffic between public devices and your device. This ensures that Tailscale cannot access or read any content. It maintains end-to-end [encryption][kb-encryption] and privacy.
+Funnel relay servers do not decrypt the traffic between public devices and your device. This ensures that Tailscale cannot access or read any content. It maintains end-to-end [encryption][docs-encryption] and privacy.
 
 The Tailscale server running on your device receives the encrypted request from the TCP proxy. It then terminates the [TLS][xt-wiki-tls] connection and passes the decrypted request to the local service you exposed through Funnel. The local service processes the request and generates a response.
 
@@ -383,30 +389,33 @@ Upon receiving the encrypted response, the Funnel relay server forwards it to th
 
 ## Get started with Funnel
 
-Tailscale Funnel is disabled by default, but you can use the [Tailscale CLI][kb-cli] to enable the Funnel service and create Funnels.
+Tailscale Funnel is disabled by default, but you can use the [Tailscale CLI][docs-cli] to enable the Funnel service and create Funnels.
 
 ### Requirements and limitations
 
 Funnel requires the following to work:
 
 * Tailscale v1.38.3 or later.
-* [MagicDNS][kb-magicdns] enabled for your tailnet.
-* [HTTPS][kb-enabling-https] enabled and valid HTTPS certificates for your tailnet.
-* A funnel [node attribute][kb-node-attribute] in your tailnet policy file. This attribute tells Tailscale which tailnet users can use Funnel.
+* [MagicDNS][docs-magicdns] enabled for your tailnet.
+* [HTTPS][docs-enabling-https] enabled and valid HTTPS certificates for your tailnet.
+* A funnel [node attribute][docs-node-attribute] in your tailnet policy file. This attribute tells Tailscale which tailnet users can use Funnel.
 
 Additionally, Funnel has the following limitations:
 
-* Funnel can only use DNS names in your [tailnet's domain][kb-tailnet-name] (`tailnet-name.ts.net`).
+* Funnel can only use DNS names in your [tailnet's domain][docs-tailnet-name] (`tailnet-name.ts.net`).
 * Funnel can only listen on ports `443`, `8443`, and `10000`.
 * Funnel only works over [TLS][xt-wiki-tls]-encrypted connections.
 * Traffic sent over a Funnel is subject to non-configurable bandwidth limits.
 * Funnel only works on platforms that can run the Tailscale CLI.
-* To use Funnel on macOS, you must use one of the [open source variants of the Tailscale application for macOS][kb-macos-variants].
+* To use Funnel on macOS, you must use one of the [open source variants of the Tailscale application for macOS][docs-macos-variants].
+* Serving a file, directory, or Unix socket requires root. Forwarding a port does not require root.
+  * On Linux and on the [open source variant][docs-macos-variants] of the Tailscale client for macOS, run the command with `sudo`.
+  * On Windows, run the command from an Administrator console.
 * The same port number cannot be used for Serve (available only within the tailnet) and Funnel (available within the tailnet and to the public) at the same time.
   * If the most recent command to configure the port was `serve`, then the port will be completely private.
   * If the most recent command to configure the port was `funnel`, then the port will be completely public.
 
-When you enable Funnel using the Tailscale CLI, Tailscale automatically creates valid HTTPS certificates and updates your tailnet policy file. By default, it lets any users in the `autogroup:member` [autogroup][kb-policy-syntax-autogroups] to use Funnel. You can adjust this by manually updating your tailnet policy file.
+When you enable Funnel using the Tailscale CLI, Tailscale automatically creates valid HTTPS certificates and updates your tailnet policy file. By default, it lets any users in the `autogroup:member` [autogroup][docs-policy-syntax-autogroups] to use Funnel. You can adjust this by manually updating your tailnet policy file.
 
 > **Warning:**
 >
@@ -414,11 +423,11 @@ When you enable Funnel using the Tailscale CLI, Tailscale automatically creates 
 
 ### Enable Funnel
 
-Use the [`tailscale funnel`][kb-tailscale-funnel] command to enable Funnel. The command triggers a web interface that prompts you to approve enabling Funnel. After you approve it, Tailscale will create valid HTTPS certificates for your tailnet and add a funnel node attribute to your tailnet policy file.
+Use the [`tailscale funnel`][docs-tailscale-funnel] command to enable Funnel. The command triggers a web interface that prompts you to approve enabling Funnel. After you approve it, Tailscale will create valid HTTPS certificates for your tailnet and add a funnel node attribute to your tailnet policy file.
 
 ### Create a Funnel
 
-To create a Funnel, use the `tailscale funnel` command and pass the target you want to share. You can share a service, a file, or a directory. You can also optionally pass any of the [available flags][kb-tailscale-funnel-flags].
+To create a Funnel, use the `tailscale funnel` command and pass the target you want to share. You can share a service, a file, or a directory. You can also optionally pass any of the [available flags][docs-tailscale-funnel-flags].
 
 ```shell
 tailscale funnel 3000
@@ -430,21 +439,21 @@ https://amelie-workstation.pango-lin.ts.net
 Press Ctrl+C to exit.
 ```
 
-When you use Tailscale Funnel, the Funnel relay servers show up in your device's list of Tailscale peers. All peers using the command [`tailscale status --json`][kb-cli-status] display.
+When you use Tailscale Funnel, the Funnel relay servers show up in your device's list of Tailscale peers. All peers using the command [`tailscale status --json`][docs-cli-status] display.
 
 > **Warning:**
 >
-> Sharing files and directories with Funnel only works with the [open source variants][kb-macos-variants] of the Tailscale client for macOS. Other variants have sandbox limitations.
+> Sharing files and directories with Funnel only works with the [open source variants][docs-macos-variants] of the Tailscale client for macOS. Other variants have sandbox limitations.
 >
 > You can only use Funnel to share ports if you installed Tailscale for macOS from the App Store or as a Standalone variant system extension.
 
 ## Resources
 
-* Explore the collection of [Funnel use case examples][kb-funnel-examples] for inspiration and ideas.
-* [Use the PROXY protocol][kb-tailscale-funnel-proxy-protocol].
-* [Use the TCP forwarder][kb-tailscale-funnel-tcp-forwarder].
-* [Reset the Funnel configuration][kb-tailscale-funnel-reset-funnel].
-* [Disable Funnel][kb-tailscale-funnel-disable-funnel].
+* Explore the collection of [Funnel use case examples][docs-funnel-examples] for inspiration and ideas.
+* [Use the PROXY protocol][docs-tailscale-funnel-proxy-protocol].
+* [Use the TCP forwarder][docs-tailscale-funnel-tcp-forwarder].
+* [Reset the Funnel configuration][docs-tailscale-funnel-reset-funnel].
+* [Disable Funnel][docs-tailscale-funnel-disable-funnel].
 
 ## Troubleshooting
 
@@ -457,9 +466,9 @@ Trouble with Funnels is usually related to one of the following issues:
 
 ### Funnel node attribute
 
-Tailscale Funnel requires a [node attribute][kb-node-attribute] (`nodeAttrs`) of `funnel` in your tailnet policy file to tell Tailscale who can use Funnel. If you use the Tailscale CLI to enable Funnel, Tailscale ensures this requirement is met. Alternatively, you can manually add the node attribute for Funnel. You need to be an [Owner, Admin, or Network admin](/docs/reference/user-roles/) of a tailnet to modify a tailnet policy file.
+Tailscale Funnel requires a [node attribute][docs-node-attribute] (`nodeAttrs`) of `funnel` in your tailnet policy file to tell Tailscale who can use Funnel. If you use the Tailscale CLI to enable Funnel, Tailscale ensures this requirement is met. Alternatively, you can manually add the node attribute for Funnel. You need to be an [Owner, Admin, or Network admin](/docs/reference/user-roles/) of a tailnet to modify a tailnet policy file.
 
-1. Open the [Access controls](https://login.tailscale.com/admin/acls) page of the admin console.
+1. Open the [Access controls](https://console.tailscale.com/admin/acls) page of the admin console.
 2. Expand the Funnel section and select **Add Funnel to policy**.
 
 This adds the default `nodeAttrs` section and saves the tailnet policy file automatically.
@@ -473,11 +482,17 @@ This adds the default `nodeAttrs` section and saves the tailnet policy file auto
 ],
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
 
 ### HTTPS certificates
 
-Tailscale Funnel requires valid [HTTPS certificates][kb-enabling-https] for your tailnet to automatically provision TLS certificates for your unique tailnet DNS name. If you use the Tailscale CLI to enable Funnel, Tailscale ensures this requirement is met.
+Tailscale Funnel requires valid [HTTPS certificates][docs-enabling-https] for your tailnet to automatically provision TLS certificates for your unique tailnet DNS name. If you use the Tailscale CLI to enable Funnel, Tailscale ensures this requirement is met.
 
 ### Access controls
 
@@ -507,43 +522,43 @@ Public DNS records can take up to 10 minutes to show up for your tailnet domain.
 
 [ar-serving-shared-resource]: #serving-the-shared-resource-through-the-proxy
 
-[ar-troubleshoot-funnel]: #troubleshoot-funnel
+[ar-troubleshoot-funnel]: #troubleshooting
 
-[kb-cli-status]: /docs/reference/tailscale-cli#status
+[docs-cli-status]: /docs/reference/tailscale-cli#status
 
-[kb-cli]: /docs/reference/tailscale-cli
+[docs-cli]: /docs/reference/tailscale-cli
 
-[kb-enabling-https]: /docs/how-to/set-up-https-certificates
+[docs-enabling-https]: /docs/how-to/set-up-https-certificates
 
-[kb-encryption]: /docs/concepts/tailscale-encryption
+[docs-encryption]: /docs/concepts/tailscale-encryption
 
-[kb-funnel-examples]: /docs/reference/examples/funnel
+[docs-funnel-examples]: /docs/reference/examples/funnel
 
-[kb-funnel-vs-sharing]: /docs/reference/funnel-vs-sharing
+[docs-funnel-vs-sharing]: /docs/reference/funnel-vs-sharing
 
-[kb-macos-variants]: /docs/concepts/macos-variants
+[docs-macos-variants]: /docs/concepts/macos-variants
 
-[kb-magicdns]: /docs/features/magicdns
+[docs-magicdns]: /docs/features/magicdns
 
-[kb-node-attribute]: /docs/reference/syntax/policy-file#node-attributes
+[docs-node-attribute]: /docs/reference/syntax/policy-file#node-attributes
 
-[kb-policy-syntax-autogroups]: /docs/reference/syntax/policy-file#autogroups
+[docs-policy-syntax-autogroups]: /docs/reference/syntax/policy-file#autogroups
 
-[kb-serve]: /docs/features/tailscale-serve
+[docs-serve]: /docs/features/tailscale-serve
 
-[kb-tailnet-name]: /docs/concepts/tailnet-name
+[docs-tailnet-name]: /docs/concepts/tailnet-name
 
-[kb-tailscale-funnel-disable-funnel]: /docs/reference/tailscale-cli/funnel#disable-tailscale-funnel
+[docs-tailscale-funnel-disable-funnel]: /docs/reference/tailscale-cli/funnel#turn-tailscale-funnel-off
 
-[kb-tailscale-funnel-flags]: /docs/reference/tailscale-cli/funnel#funnel-command-flags
+[docs-tailscale-funnel-flags]: /docs/reference/tailscale-cli/funnel#funnel-command-flags
 
-[kb-tailscale-funnel-proxy-protocol]: /docs/reference/tailscale-cli/funnel#use-the-proxy-protocol
+[docs-tailscale-funnel-proxy-protocol]: /docs/reference/tailscale-cli/funnel#use-the-proxy-protocol
 
-[kb-tailscale-funnel-reset-funnel]: /docs/reference/tailscale-cli/funnel#reset-tailscale-funnel
+[docs-tailscale-funnel-reset-funnel]: /docs/reference/tailscale-cli/funnel#reset-tailscale-funnel
 
-[kb-tailscale-funnel-tcp-forwarder]: /docs/reference/tailscale-cli/funnel#use-a-tcp-forwarder
+[docs-tailscale-funnel-tcp-forwarder]: /docs/reference/tailscale-cli/funnel#use-a-tcp-forwarder
 
-[kb-tailscale-funnel]: /docs/reference/tailscale-cli/funnel
+[docs-tailscale-funnel]: /docs/reference/tailscale-cli/funnel
 
 [xt-letsencrypt-rate-limits]: https://letsencrypt.org/docs/rate-limits/
 
