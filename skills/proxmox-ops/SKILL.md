@@ -290,7 +290,11 @@ Config change = write → golden rule + snapshot/backup first.
 - `scripts/setup.sh` — credential onboarding; run by the USER in their own
   terminal, never by Claude.
 
-## Test rules (when operating on a real cluster)
+## Validating this skill (test runs only)
+
+These two phases apply only when the user is testing or validating this
+skill itself on a real cluster. Normal operations follow the golden rule
+above.
 
 - Phase 1: READ ONLY (status, list, health-check).
 - Phase 2 (only after the user's explicit GO): writes ONLY on the designated

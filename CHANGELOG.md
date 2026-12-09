@@ -35,6 +35,10 @@ re-run `install.sh`.
   set`, `/etc/pve` edits, host upgrades and reboots, `pveum` and backup jobs;
   adds one write per command, detached long jobs, snapshot naming and
   cleanup, and stopping when Claude Code's permission checks refuse a command.
+- `proxmox-ops`: the two test phases (read-only first, then writes on a
+  designated test guest only) now say they apply when validating the skill
+  itself; day-to-day work follows the golden rule. The old heading read as
+  a limit on every real cluster.
 - Skill descriptions name the situations people actually type ("update the
   server", "the homelab is unreachable", "container offline in Tailscale").
 - `health-check.sh` now also checks thin-pool over-provisioning and
