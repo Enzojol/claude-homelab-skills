@@ -9,5 +9,5 @@ for CANDIDATE in \
     exec bash "$CANDIDATE" proxmox
   fi
 done
-echo "✗ Canonical setup.sh not found. Re-run install.sh from the claude-homelab-skills repo."
+echo "✗ Canonical setup.sh not found. Re-run install.sh, or reinstall the homelab-ops plugin."
 exit 1
