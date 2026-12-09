@@ -1,16 +1,24 @@
 #!/usr/bin/env bash
 # validate-policy.sh — validate a Tailscale policy file without applying it.
 # Usage: validate-policy.sh <policy-file.hujson>
+# Exit: 0 valid · 1 invalid or request failed · 2 usage error.
 set -euo pipefail
 
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CRED_FILE="${HOME}/.config/claude-homelab/credentials.env"
 # shellcheck source=/dev/null
 [ -f "$CRED_FILE" ] && . "$CRED_FILE"
 
-: "${TAILSCALE_API_KEY:?✗ TAILSCALE_API_KEY not set. → Run: bash ~/.claude/skills/tailscale-ops/scripts/setup.sh}"
+if [ -z "${TAILSCALE_API_KEY:-}" ]; then
+  echo "✗ TAILSCALE_API_KEY not set."
+  echo "→ Run in your own terminal (not in the chat): bash \"${SELF_DIR}/setup.sh\""
+  exit 1
+fi
+command -v jq >/dev/null 2>&1 || { echo "✗ jq required."; exit 1; }
 TAILNET="${TAILSCALE_TAILNET:--}"
 # Headscale users: point this at your instance, e.g. https://headscale.example.com
 API_BASE="${TAILSCALE_API_BASE:-https://api.tailscale.com}"
+API_BASE="${API_BASE%/}"
 
 if [ $# -ne 1 ] || [ ! -f "${1:-}" ]; then
   echo "✗ Usage: $(basename "$0") <policy-file.hujson>"
@@ -18,36 +26,54 @@ if [ $# -ne 1 ] || [ ! -f "${1:-}" ]; then
 fi
 POLICY_FILE="$1"
 
+OUT=$(mktemp "${TMPDIR:-/tmp}/ts-validate.XXXXXX")
+trap 'rm -f "$OUT"' EXIT
+
+print_invalid() { # $1 = body
+  echo "✗ Policy INVALID: $(jq -r '.message // "no message"' 2>/dev/null <<<"$1")"
+  jq -r '.data[]? | if type == "object"
+      then "  - " + ((.user // "") | if . == "" then "" else . + ": " end)
+           + (((.errors // []) + (.warnings // [])) | join("; "))
+      else "  - " + tostring end' 2>/dev/null <<<"$1" || true
+  echo "→ Fix the errors above and re-run."
+}
+
 echo "→ Validating $POLICY_FILE against tailnet '$TAILNET'..."
 
-HTTP_CODE=$(curl -sS -o /tmp/ts-validate-out.$$ -w "%{http_code}" \
+# The token goes to curl on stdin, never in its argument list.
+HTTP_CODE=$(curl -sS --connect-timeout 5 --max-time 30 -o "$OUT" -w '%{http_code}' \
   -X POST "${API_BASE}/api/v2/tailnet/${TAILNET}/acl/validate" \
-  -H "Authorization: Bearer ${TAILSCALE_API_KEY}" \
-  -H "Content-Type: application/hujson" \
-  --data-binary "@${POLICY_FILE}")
-BODY=$(cat /tmp/ts-validate-out.$$); rm -f /tmp/ts-validate-out.$$
+  -H @- -H "Content-Type: application/hujson" \
+  --data-binary "@${POLICY_FILE}" <<<"Authorization: Bearer ${TAILSCALE_API_KEY}") || HTTP_CODE="000"
+BODY=$(cat "$OUT")
+MSG=$(jq -r '.message // empty' 2>/dev/null <<<"$BODY" || true)
 
 case "$HTTP_CODE" in
   200)
-    # 200 + non-empty "message" still means a validation error
-    MSG=$(printf '%s' "$BODY" | jq -r '.message // empty' 2>/dev/null || true)
-    if [ -n "$MSG" ]; then
-      echo "✗ Policy INVALID:"
-      echo "$MSG"
-      echo "→ Fix the errors above and re-run."
-      exit 1
-    fi
-    echo "✓ Policy is valid (ACL syntax + tests + sshTests all pass)"
-    echo "→ Next: review the diff with the current policy before applying."
+    # Success is 200 with an empty body; a non-empty message is still an error.
+    if [ -n "$MSG" ]; then print_invalid "$BODY"; exit 1; fi
+    echo "✓ Policy is valid (syntax, tests and sshTests pass)"
+    echo "→ Next: show the diff against the current policy before applying."
     ;;
   401|403)
-    echo "✗ Auth failed (HTTP $HTTP_CODE): token invalid, expired, or missing 'acl' scope."
-    echo "→ Run: bash ~/.claude/skills/tailscale-ops/scripts/setup.sh"
+    echo "✗ Auth failed (HTTP $HTTP_CODE): the API access token is invalid or expired (they last 90 days at most)."
+    echo "→ Create a new one, then run in your own terminal: bash \"${SELF_DIR}/setup.sh\""
+    exit 1
+    ;;
+  000)
+    echo "✗ No answer from ${API_BASE} (network, DNS or timeout)."
+    exit 1
+    ;;
+  4*)
+    # Validation errors come back as a 4xx (historically 400) with {message, data[]}.
+    if [ -n "$MSG" ]; then print_invalid "$BODY"; exit 1; fi
+    echo "✗ HTTP $HTTP_CODE:"
+    head -5 <<<"$BODY"
     exit 1
     ;;
   *)
     echo "✗ Unexpected HTTP $HTTP_CODE:"
-    printf '%s\n' "$BODY" | head -5
+    head -5 <<<"$BODY"
     exit 1
     ;;
 esac
