@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# install.sh — install claude-homelab-skills into ~/.claude
+# install.sh — install the homelab-ops skills into ~/.claude
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/Enzojol/claude-homelab-skills/main/install.sh | bash
 #   or from a clone: bash install.sh
+# Use this OR the plugin install, not both.
 set -euo pipefail
 
 SKILLS_DIR="${HOME}/.claude/skills"
 CMDS_DIR="${HOME}/.claude/commands"
 CONF_DIR="${HOME}/.config/claude-homelab"
+SKILLS="tailscale-ops proxmox-ops homelab"
 
-mkdir -p "$SKILLS_DIR" "$CMDS_DIR" "$CONF_DIR"
+mkdir -p "$SKILLS_DIR" "$CONF_DIR"
 
 # Detect: running from a checkout (script's dir contains skills/) or via curl|bash
 SRC=""
@@ -28,16 +30,24 @@ if [ -z "$SRC" ]; then
 fi
 
 # Remove old copies first so upgrades never leave stale files behind
-rm -rf "${SKILLS_DIR}/tailscale-ops" "${SKILLS_DIR}/proxmox-ops"
-cp -R "${SRC}/skills/tailscale-ops" "$SKILLS_DIR/"
-cp -R "${SRC}/skills/proxmox-ops" "$SKILLS_DIR/"
-cp "${SRC}/.claude/commands/homelab.md" "$CMDS_DIR/"
+for S in $SKILLS; do
+  rm -rf "${SKILLS_DIR:?}/${S}"
+  cp -R "${SRC}/skills/${S}" "$SKILLS_DIR/"
+  chmod +x "${SKILLS_DIR}/${S}/scripts/"*.sh
+done
 cp "${SRC}/scripts/setup.sh" "${CONF_DIR}/setup.sh"
+chmod +x "${CONF_DIR}/setup.sh"
 
-chmod +x "${SKILLS_DIR}/tailscale-ops/scripts/"*.sh \
-         "${SKILLS_DIR}/proxmox-ops/scripts/"*.sh \
-         "${CONF_DIR}/setup.sh"
+# v0.1.x installed the hub as a command file; it is a skill now.
+if [ -f "${CMDS_DIR}/homelab.md" ] && grep -q 'Homelab skills hub' "${CMDS_DIR}/homelab.md"; then
+  rm -f "${CMDS_DIR}/homelab.md"
+  echo "✓ Removed the old /homelab command file (replaced by the homelab skill)"
+fi
 
-echo "✓ Skills installed: tailscale-ops, proxmox-ops"
-echo "✓ Command installed: /homelab"
+if compgen -G "${HOME}/.claude/plugins/cache/*/homelab-ops" >/dev/null || compgen -G "${HOME}/.claude/plugins/cache/*/claude-homelab-skills" >/dev/null; then
+  echo "! The plugin version of this pack is also installed. Keep one of the two installs,"
+  echo "  or every skill loads twice (/proxmox-ops and /homelab-ops:proxmox-ops)."
+fi
+
+echo "✓ Skills installed: tailscale-ops, proxmox-ops, homelab"
 echo "→ Next: open Claude Code and type /homelab"

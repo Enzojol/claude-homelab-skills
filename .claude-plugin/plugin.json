@@ -9,7 +9,5 @@
   "homepage": "https://github.com/Enzojol/claude-homelab-skills",
   "repository": "https://github.com/Enzojol/claude-homelab-skills",
   "license": "MIT",
-  "keywords": ["homelab", "tailscale", "proxmox", "vpn", "virtualization", "acl", "lxc"],
-  "commands": ["./.claude/commands/homelab.md"],
-  "skills": ["./skills/tailscale-ops", "./skills/proxmox-ops"]
+  "keywords": ["homelab", "tailscale", "proxmox", "vpn", "virtualization", "acl", "lxc"]
 }
