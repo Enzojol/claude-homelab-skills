@@ -1,7 +1,7 @@
 {
   "name": "homelab-ops",
   "description": "Claude Code skills for careful homelab administration: proxmox-ops (backup or snapshot before every write, task polling, host and guest runbooks) and tailscale-ops (policy validation before apply, anti-lockout, connectivity runbooks), plus the /homelab status hub.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Enzo",
     "url": "https://github.com/Enzojol"
