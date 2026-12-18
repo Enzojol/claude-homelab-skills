@@ -6,6 +6,8 @@ break things and says so.
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-18
+
 ### Added
 
 - `tests/run.sh`: offline tests for `validate-policy.sh`, `diagnose.sh`,
