@@ -1,0 +1,14 @@
+// Travel lockdown: nobody reaches anything until I am back.
+{
+	"groups": {
+		"group:admins": ["admin@example.com"],
+		"group:family": ["alice@example.com", "bob@example.com"],
+	},
+	"tagOwners": {
+		"tag:server": ["group:admins"],
+		"tag:media":  ["group:admins"],
+	},
+	"acls": [],
+	"grants": [],
+	"ssh": [],
+}

@@ -37,6 +37,10 @@ for S in $SKILLS; do
 done
 cp "${SRC}/scripts/setup.sh" "${CONF_DIR}/setup.sh"
 chmod +x "${CONF_DIR}/setup.sh"
+# The guard hook declared in the proxmox-ops and tailscale-ops frontmatter runs
+# this copy (the plugin install runs the one in the plugin folder instead).
+cp "${SRC}/skills/proxmox-ops/scripts/guard.sh" "${CONF_DIR}/guard.sh"
+chmod +x "${CONF_DIR}/guard.sh"
 
 # v0.1.x installed the hub as a command file; it is a skill now.
 if [ -f "${CMDS_DIR}/homelab.md" ] && grep -q 'Homelab skills hub' "${CMDS_DIR}/homelab.md"; then

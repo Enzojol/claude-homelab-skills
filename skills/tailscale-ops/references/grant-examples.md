@@ -1,11 +1,11 @@
 <!-- Source: https://tailscale.com/docs/reference/examples/grants.md -->
-<!-- Retrieved: 2026-07-19 -->
+<!-- Retrieved: 2026-12-17 -->
 
 # Grant examples
 
 Last validated Jan 5, 2026
 
-[Grants][kb-grants] are the modern way to define access control rules in the [tailnet policy file][kb-tailnet-policy-file]. They replace the [legacy ACL format][kb-acls] with a more flexible and feature-rich syntax.
+[Grants][docs-grants] are the modern way to define access control rules in the [tailnet policy file][docs-tailnet-policy-file]. They replace the [legacy ACL format][docs-acls] with a more flexible and feature-rich syntax.
 
 This topic provides a comprehensive collection of grant examples for Tailscale tailnet policies, organized from simplest to most complex scenarios. Each example includes context, the complete configuration (as notes or a complete tailnet policy file), and implementation notes to help you understand how to apply similar patterns in your environment.
 
@@ -31,11 +31,11 @@ This topic provides a comprehensive collection of grant examples for Tailscale t
 
 ## Allow all
 
-| Availability            | Related concepts    |
-| ----------------------- | ------------------- |
-| [All plans][co-pricing] | [grants][kb-grants] |
+| Availability            | Related concepts      |
+| ----------------------- | --------------------- |
+| [All plans][co-pricing] | [grants][docs-grants] |
 
-This example represents the most permissive default policy for a Tailscale tailnet (known as a [tailnet][kb-tailnet]). Use this when you want minimal restrictions for a trusted environment, such as for small teams or personal tailnets where all devices should freely communicate with each other. This example is often used as a starting point before implementing more restrictive policies.
+This example represents the most permissive default policy for a Tailscale tailnet (known as a [tailnet][docs-tailnet]). Use this when you want minimal restrictions for a trusted environment, such as for small teams or personal tailnets where all devices should freely communicate with each other. This example is often used as a starting point before implementing more restrictive policies.
 
 ```json
 {
@@ -49,21 +49,27 @@ This example represents the most permissive default policy for a Tailscale tailn
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
 
 This example uses wildcards for all three key parameters. The source (`src`) wildcard lets any device or user start connections. The destination (`dst`) wildcard permits connections to any device in the tailnet. The IP protocol (`ip`) wildcard lets all types of traffic, including TCP, UDP, and ICMP on any port.
 
 > **Note:**
 >
-> Even with this permissive policy, devices [shared][kb-sharing] with you from another tailnet cannot access devices in your tailnet. Shared devices can only respond to incoming connections from your tailnet, not start them.
+> Even with this permissive policy, devices [shared][docs-sharing] with you from another tailnet cannot access devices in your tailnet. Shared devices can only respond to incoming connections from your tailnet, not start them.
 
 ## Allow users access to their own devices
 
-| Availability            | Related concepts                                         |
-| ----------------------- | -------------------------------------------------------- |
-| [All plans][co-pricing] | [autogroups][kb-targets-autogroups], [grants][kb-grants] |
+| Availability            | Related concepts                                             |
+| ----------------------- | ------------------------------------------------------------ |
+| [All plans][co-pricing] | [autogroups][docs-targets-autogroups], [grants][docs-grants] |
 
-This example implements a basic form of user isolation while maintaining self-access using [autogroups][kb-targets-autogroups]. It's an excellent starting point for implementing the [principle of least privilege][ln-principle-of-least-privilege] while ensuring users can still access their remote workstations, servers, or other personal resources. This approach is suitable for organizations where data separation between users is important.
+This example implements a basic form of user isolation while maintaining self-access using [autogroups][docs-targets-autogroups]. It's an excellent starting point for implementing the [principle of least privilege][ln-principle-of-least-privilege] while ensuring users can still access their remote workstations, servers, or other personal resources. This approach is suitable for organizations where data separation between users is important.
 
 ```json
 {
@@ -77,19 +83,25 @@ This example implements a basic form of user isolation while maintaining self-ac
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
 
-The `autogroup:member` source represents all authenticated users in your tailnet, while `autogroup:self` dynamically refers to devices owned by the connecting user. This creates natural isolation between users while maintaining full self-access. You don't need to create [custom groups][kb-targets-groups] because these autogroups are built into Tailscale.
+[docs-visual-editor]: /docs/features/visual-editor
 
-This example prevents lateral movement between user devices but does not establish rules for shared resources. To allow access to common resources like file servers, you would need to add additional grants with appropriate [tags][kb-tags] or [groups][kb-targets-groups]. This example also doesn't prevent a user from accessing another user's device if they are explicitly invited through Tailscale [sharing][kb-sharing].
+[docs-visual-editor-reference]: /docs/reference/visual-editor
+
+The `autogroup:member` source represents all authenticated users in your tailnet, while `autogroup:self` dynamically refers to devices owned by the connecting user. This creates natural isolation between users while maintaining full self-access. You don't need to create [custom groups][docs-targets-groups] because these autogroups are built into Tailscale.
+
+This example prevents lateral movement between user devices but does not establish rules for shared resources. To allow access to common resources like file servers, you would need to add additional grants with appropriate [tags][docs-tags] or [groups][docs-targets-groups]. This example also doesn't prevent a user from accessing another user's device if they are explicitly invited through Tailscale [sharing][docs-sharing].
 
 ## Allow using exit nodes
 
-| Availability            | Related concepts                                         |
-| ----------------------- | -------------------------------------------------------- |
-| [All plans][co-pricing] | [autogroups][kb-targets-autogroups], [grants][kb-grants] |
+| Availability            | Related concepts                                             |
+| ----------------------- | ------------------------------------------------------------ |
+| [All plans][co-pricing] | [autogroups][docs-targets-autogroups], [grants][docs-grants] |
 
-This example uses [autogroups][kb-targets-autogroups] to enable users to route their internet traffic through [exit nodes][kb-exit-nodes] in your tailnet. This is particularly useful for accessing region-restricted content, protecting traffic on untrusted tailnets, or maintaining a consistent outbound IP address. You can configure exit nodes on dedicated servers, cloud instances, or even personal devices (such as Apple TVs) with sufficient bandwidth.
+This example uses [autogroups][docs-targets-autogroups] to enable users to route their internet traffic through [exit nodes][docs-exit-nodes] in your tailnet. This is particularly useful for accessing region-restricted content, protecting traffic on untrusted tailnets, or maintaining a consistent outbound IP address. You can configure exit nodes on dedicated servers, cloud instances, or even personal devices (such as Apple TVs) with sufficient bandwidth.
 
 ```json
 {
@@ -103,21 +115,27 @@ This example uses [autogroups][kb-targets-autogroups] to enable users to route t
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
 
 The `autogroup:member` source lets all authenticated users in your tailnet use exit nodes. The `autogroup:internet` destination represents all possible internet destinations outside your tailnet. The wildcard IP protocol lets all types of traffic route through the exit nodes.
 
 > **Warning:**
 >
-> For this example to be effective, you must have at least one device in your tailnet configured as an [exit node][kb-exit-nodes]. This grant only permits the routing relationship; you still need to configure and approve exit nodes separately in the Tailscale admin console or through device configuration. Users will also need to select the exit node in their Tailscale client settings to use the exit node.
+> For this example to be effective, you must have at least one device in your tailnet configured as an [exit node][docs-exit-nodes]. This grant only permits the routing relationship; you still need to configure and approve exit nodes separately in the Tailscale admin console or through device configuration. Users will also need to select the exit node in their Tailscale client settings to use the exit node.
 
 ## Allow based on purpose using tags
 
-| Availability            | Related concepts                      |
-| ----------------------- | ------------------------------------- |
-| [All plans][co-pricing] | [grants][kb-grants],  [tags][kb-tags] |
+| Availability            | Related concepts                          |
+| ----------------------- | ----------------------------------------- |
+| [All plans][co-pricing] | [grants][docs-grants],  [tags][docs-tags] |
 
-This example enforces communication boundaries between application components, ensuring each tier can only communicate with adjacent tiers. It's ideal for implementing [zero-trust architectures][kb-zero-trust] where you want strict control over the flow of traffic between application layers. This approach is commonly used in multi-tier applications like web services with frontend, backend, and database components.
+This example enforces communication boundaries between application components, ensuring each tier can only communicate with adjacent tiers. It's ideal for implementing [zero-trust architectures][docs-zero-trust] where you want strict control over the flow of traffic between application layers. This approach is commonly used in multi-tier applications like web services with frontend, backend, and database components.
 
 ```json
 {
@@ -136,19 +154,25 @@ This example enforces communication boundaries between application components, e
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
 
 The first grant lets devices tagged as `frontend` communicate with devices tagged as `backend`. The second grant lets `backend` devices communicate with `logging` services. This creates a directed flow of traffic that matches the intended application architecture, preventing devices from bypassing intermediate layers.
 
-To implement this example, you need to define the [tags][kb-tags] using the `tagOwners` section in your tailnet policy file to control who can assign these tags to devices. You also need to explicitly tag each device with its appropriate role.
+To implement this example, you need to define the [tags][docs-tags] using the `tagOwners` section in your tailnet policy file to control who can assign these tags to devices. You also need to explicitly tag each device with its appropriate role.
 
 ## Allow access to different environments by group
 
-| Availability            | Related concepts                                                  |
-| ----------------------- | ----------------------------------------------------------------- |
-| [All plans][co-pricing] | [grants][kb-grants], [groups][kb-targets-groups], [tags][kb-tags] |
+| Availability            | Related concepts                                                        |
+| ----------------------- | ----------------------------------------------------------------------- |
+| [All plans][co-pricing] | [grants][docs-grants], [groups][docs-targets-groups], [tags][docs-tags] |
 
-This example implements [group][kb-targets-groups]-based access control with port restrictions. It's commonly used when you have shared resources (like internal tools) that different teams need to access, but with varying privilege levels. This approach enables precise control over which protocols and ports each group can use, balancing accessibility with security.
+This example implements [group][docs-targets-groups]-based access control with port restrictions. It's commonly used when you have shared resources (like internal tools) that different teams need to access, but with varying privilege levels. This approach enables precise control over which protocols and ports each group can use, balancing accessibility with security.
 
 ```json
 {
@@ -172,17 +196,23 @@ This example implements [group][kb-targets-groups]-based access control with por
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
 
 The first grant gives the engineering team (`group:eng`) unrestricted access to internal tools, allowing all protocols and ports. The second grant provides limited access to the sales team (`group:sales`), restricting them to only HTTPS (port `443`) and SSH (port `22`). The third grant ensures everyone in the tailnet can access DNS services (UDP port `53`).
 
-To implement this example, you need to define the [groups][kb-targets-groups] and [tags][kb-tags] referenced in your tailnet policy file. The groups would list the email addresses of team members, while the tags would be applied to the relevant devices. This approach requires ongoing maintenance as team memberships change. Consider implementing automation for group management if your organization has frequent personnel changes or a large number of users.
+To implement this example, you need to define the [groups][docs-targets-groups] and [tags][docs-tags] referenced in your tailnet policy file. The groups would list the email addresses of team members, while the tags would be applied to the relevant devices. This approach requires ongoing maintenance as team memberships change. Consider implementing automation for group management if your organization has frequent personnel changes or a large number of users.
 
 ## Route traffic through exit nodes based on location
 
-| Availability            | Related concepts                                                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [All plans][co-pricing] | [`autogroups`][kb-targets-autogroups], [`grants`][kb-grants], [`groups`][kb-targets-groups], [`tags`][kb-tags], [`via`][kb-via] |
+| Availability            | Related concepts                                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [All plans][co-pricing] | [`autogroups`][docs-targets-autogroups], [`grants`][docs-grants], [`groups`][docs-targets-groups], [`tags`][docs-tags], [`via`][docs-via] |
 
 This example segments exit node usage based on user geographical location. When you have exit nodes in different locations, you might want to direct users to use the exit node closest to them for optimal performance. This approach helps ensure users connect through exit nodes in appropriate jurisdictions for compliance purposes or to optimize tailnet latency.
 
@@ -210,9 +240,15 @@ This example segments exit node usage based on user geographical location. When 
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
 
-This example uses the `via` field to force traffic through specific devices (this is known as [route filtering][kb-via]). Users in the Toronto office (`group:tor`) and Seattle office (`group:sea`) must use exit nodes in their respective locations, while the engineering team (`group:eng`) can use any exit node or connect directly. This example enforces the routing path without requiring users to manually select the appropriate exit node.
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
+
+This example uses the `via` field to force traffic through specific devices (this is known as [route filtering][docs-via]). Users in the Toronto office (`group:tor`) and Seattle office (`group:sea`) must use exit nodes in their respective locations, while the engineering team (`group:eng`) can use any exit node or connect directly. This example enforces the routing path without requiring users to manually select the appropriate exit node.
 
 For this example to work, you need to define the referenced groups in your policy and tag the appropriate exit nodes. Each exit node must also be properly configured in the Tailscale admin console. Without the `via` field, users could choose any available exit node, potentially leading to suboptimal routing or compliance issues.
 
@@ -222,11 +258,11 @@ For this example to work, you need to define the referenced groups in your polic
 
 ## Allow access to resources based on device posture
 
-| Availability            | Related concepts                                                                                                                                                                                    |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [All plans][co-pricing] | [`autogroups`][kb-targets-autogroups], [`grants`][kb-grants], [`groups`][kb-targets-groups], [`postures`][kb-device-posture], [`srcPosture`][kb-device-posture], [`tags`][kb-tags], [`via`][kb-via] |
+| Availability            | Related concepts                                                                                                                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [All plans][co-pricing] | [`autogroups`][docs-targets-autogroups], [`grants`][docs-grants], [`groups`][docs-targets-groups], [`postures`][docs-device-posture], [`srcPosture`][docs-device-posture], [`tags`][docs-tags], [`via`][docs-via] |
 
-This example controls access to resources through different [subnet routers][kb-subnets] based on device compliance. [Device posture][kb-device-posture] checks ensure that only compliant devices can access sensitive resources. This approach demonstrates controlling subnet access based on device security status, allowing direct access for compliant devices while routing others through controlled gateways.
+This example controls access to resources through different [subnet routers][docs-subnets] based on device compliance. [Device posture][docs-device-posture] checks ensure that only compliant devices can access sensitive resources. This approach demonstrates controlling subnet access based on device security status, allowing direct access for compliant devices while routing others through controlled gateways.
 
 ```json
 {
@@ -254,11 +290,17 @@ This example controls access to resources through different [subnet routers][kb-
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
 
-The example defines a posture check called `posture:latestMac` that verifies the device is running macOS Ventura 13.4.0 with a stable [Tailscale client version][kb-versions]. The first grant lets engineering team members with compliant devices access the subnet directly. The second grant routes all other users through the office router, adding an additional security layer for non-compliant devices.
+[docs-visual-editor]: /docs/features/visual-editor
 
-To implement this example, you need to define the posture check parameters, create the referenced [group][kb-targets-groups], and [tag][kb-tags] at least one device as the office subnet router. The posture checks evaluate in real-time, allowing automatic privilege adjustment as device status changes.
+[docs-visual-editor-reference]: /docs/reference/visual-editor
+
+The example defines a posture check called `posture:latestMac` that verifies the device is running macOS Ventura 13.4.0 with a stable [Tailscale client version][docs-versions]. The first grant lets engineering team members with compliant devices access the subnet directly. The second grant routes all other users through the office router, adding an additional security layer for non-compliant devices.
+
+To implement this example, you need to define the posture check parameters, create the referenced [group][docs-targets-groups], and [tag][docs-tags] at least one device as the office subnet router. The posture checks evaluate in real-time, allowing automatic privilege adjustment as device status changes.
 
 > **Warning:**
 >
@@ -266,11 +308,11 @@ To implement this example, you need to define the posture check parameters, crea
 
 ## Route group traffic through app connectors
 
-| Availability            | Related concepts                                                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [All plans][co-pricing] | [`autogroups`][kb-targets-autogroups], [`grants`][kb-grants], [`groups`][kb-targets-groups], [`tags`][kb-tags], [`via`][kb-via] |
+| Availability            | Related concepts                                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [All plans][co-pricing] | [`autogroups`][docs-targets-autogroups], [`grants`][docs-grants], [`groups`][docs-targets-groups], [`tags`][docs-tags], [`via`][docs-via] |
 
-This example segments application access through specific [app connectors][kb-app-connectors] for different user groups. App connectors provide secure access to specific applications without exposing them directly to users. This approach ensures that users can only access certain applications through designated secure channels, adding authentication and monitoring points in the connection path.
+This example segments application access through specific [app connectors][docs-app-connectors] for different user groups. App connectors provide secure access to specific applications without exposing them directly to users. This approach ensures that users can only access certain applications through designated secure channels, adding authentication and monitoring points in the connection path.
 
 ```json
 {
@@ -291,7 +333,13 @@ This example segments application access through specific [app connectors][kb-ap
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
 
 This example directs different user groups through different app connectors based on their service needs. Users in the `github-users` group must go through the GitHub app connector, while `salesforce-users` must go through the Salesforce app connector. The `via` field enforces these routing paths, ensuring traffic uses the secure connection method.
 
@@ -303,11 +351,11 @@ For this example to work, you need to define the user groups and set up the app 
 
 ## Customize autogroup internet
 
-| Availability            | Related concepts                                                                                                |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [All plans][co-pricing] | [`grants`][kb-grants], [`groups`][kb-targets-groups], [`ipsets`][kb-ipsets], [`tags`][kb-tags], [`via`][kb-via] |
+| Availability            | Related concepts                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [All plans][co-pricing] | [`grants`][docs-grants], [`groups`][docs-targets-groups], [`ipsets`][docs-ipsets], [`tags`][docs-tags], [`via`][docs-via] |
 
-This example creates custom internet access rules using [IP sets][kb-ipsets] and routes traffic through specific [subnet routers][kb-subnets]. Sometimes you need more granular control over which external resources users can access. This approach lets you define custom subsets of internet addresses and apply different routing rules to each subset, useful for excluding specific services from general internet access rules.
+This example creates custom internet access rules using [IP sets][docs-ipsets] and routes traffic through specific [subnet routers][docs-subnets]. Sometimes you need more granular control over which external resources users can access. This approach lets you define custom subsets of internet addresses and apply different routing rules to each subset, useful for excluding specific services from general internet access rules.
 
 ```json
 {
@@ -337,7 +385,13 @@ This example creates custom internet access rules using [IP sets][kb-ipsets] and
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
 
 This example creates a custom `ipset:internet` that includes all internet addresses except specific CDN edge nodes and partner networks. The IP set definitions use `add` and `remove` operations to compose the final set. Users in Seattle (`group:sea`) and London (`group:lon`) are routed through their respective office routers to access this customized internet definition.
 
@@ -345,9 +399,9 @@ To implement this example, you need to define the IP sets with the appropriate n
 
 ## Allow access to different environments using device posture
 
-| Availability            | Related concepts                                                                                                                                                                    |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [All plans][co-pricing] | [`grants`][kb-grants], [`groups`][kb-targets-groups], [`ipsets`][kb-ipsets], [`postures`][kb-device-posture], [`srcPosture`][kb-device-posture], [`tags`][kb-tags], [`via`][kb-via] |
+| Availability            | Related concepts                                                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [All plans][co-pricing] | [`grants`][docs-grants], [`groups`][docs-targets-groups], [`ipsets`][docs-ipsets], [`postures`][docs-device-posture], [`srcPosture`][docs-device-posture], [`tags`][docs-tags], [`via`][docs-via] |
 
 This example controls access to different infrastructure environments based on device security posture. In environments with multiple stages (development, staging, production), you often want stricter security requirements for accessing more sensitive environments. This approach enforces progressive security postures based on environment sensitivity.
 
@@ -379,19 +433,25 @@ This example controls access to different infrastructure environments based on d
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
 
-This example routes developer traffic through different app connectors based on the destination environment and the device's security [posture][kb-device-posture]. Production infrastructure requires the strictest device security policy, staging has moderate requirements, and development has minimal requirements. Users access each environment through a dedicated connector that can implement additional security controls.
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
+
+This example routes developer traffic through different app connectors based on the destination environment and the device's security [posture][docs-device-posture]. Production infrastructure requires the strictest device security policy, staging has moderate requirements, and development has minimal requirements. Users access each environment through a dedicated connector that can implement additional security controls.
 
 To implement this example, you need to define the posture checks, IP sets for each environment, and tag the appropriate connector devices. The referenced postures, IP sets, groups, and tags that you need to define elsewhere in your tailnet policy file. This example provides defense in depth by combining device security validation with network path control. Maintaining separate security posture definitions requires careful coordination when updating requirements to avoid accidentally blocking access to critical environments.
 
 ## Allow access to the Kubernetes Operator with privileges
 
-| Availability            | Related concepts                                                             |
-| ----------------------- | ---------------------------------------------------------------------------- |
-| [All plans][co-pricing] | app, [`grants`][kb-grants], [`groups`][kb-targets-groups], [`tags`][kb-tags] |
+| Availability            | Related concepts                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| [All plans][co-pricing] | app, [`grants`][docs-grants], [`groups`][docs-targets-groups], [`tags`][docs-tags] |
 
-This example manages [Kubernetes Operator][kb-kubernetes-operator] access with different privilege levels. When running Kubernetes clusters in your tailnet, you might want to grant different users different levels of access. This example shows how to grant administrative privileges to the production team and read-only access to other users through Tailscale's Kubernetes capability.
+This example manages [Kubernetes Operator][docs-kubernetes-operator] access with different privilege levels. When running Kubernetes clusters in your tailnet, you might want to grant different users different levels of access. This example shows how to grant administrative privileges to the production team and read-only access to other users through Tailscale's Kubernetes capability.
 
 ```json
 {
@@ -438,17 +498,23 @@ This example manages [Kubernetes Operator][kb-kubernetes-operator] access with d
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
 
 This example uses the `app` field to grant specific Kubernetes capabilities. The production team (`group:prod`) can impersonate the `system:masters` group with admin privileges, while the readers group (`group:k8s-readers`) can only impersonate the `tailnet-readers` group with read-only access. You must tag the Kubernetes Operator device with `tag:k8s-operator`.
 
-To implement this example, you need to define the user [groups][kb-targets-groups] and [tag][kb-tags] the Kubernetes Operator device. You also need to configure the Kubernetes cluster to recognize the impersonated groups and grant them appropriate permissions. This example lets you manage Kubernetes access through Tailscale without modifying the underlying Kubernetes configuration. The `tailnet-readers` group must exist in your Kubernetes configuration with appropriate read-only permissions for this to work properly.
+To implement this example, you need to define the user [groups][docs-targets-groups] and [tag][docs-tags] the Kubernetes Operator device. You also need to configure the Kubernetes cluster to recognize the impersonated groups and grant them appropriate permissions. This example lets you manage Kubernetes access through Tailscale without modifying the underlying Kubernetes configuration. The `tailnet-readers` group must exist in your Kubernetes configuration with appropriate read-only permissions for this to work properly.
 
 ## Application peering
 
-| Availability            | Related concepts                                                         |
-| ----------------------- | ------------------------------------------------------------------------ |
-| [All plans][co-pricing] | [`grants`][kb-grants], [`groups`][kb-targets-groups],  [`tags`][kb-tags] |
+| Availability            | Related concepts                                                               |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| [All plans][co-pricing] | [`grants`][docs-grants], [`groups`][docs-targets-groups],  [`tags`][docs-tags] |
 
 > **Tip:**
 >
@@ -476,9 +542,15 @@ This example enables connections between applications across cloud providers and
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
 
-This example enables bidirectional communication between databases and lets devices tagged with cloud provider tags access the databases. The infrastructure team (`group:infra`) can manage which devices get which [tags][kb-tags], giving them control over which services can communicate. This example uses a combination of tags to identify both the function of a device (`database`) and its environment (`gcp`, `aws`).
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
+
+This example enables bidirectional communication between databases and lets devices tagged with cloud provider tags access the databases. The infrastructure team (`group:infra`) can manage which devices get which [tags][docs-tags], giving them control over which services can communicate. This example uses a combination of tags to identify both the function of a device (`database`) and its environment (`gcp`, `aws`).
 
 To implement this example, you need to define the infrastructure team group and apply appropriate tags to your cloud resources. Each cloud resource needs a running Tailscale client to join the tailnet. This example creates a secure overlay tailnet across cloud providers without requiring complex VPN configurations or public IP exposure.
 
@@ -488,9 +560,9 @@ To implement this example, you need to define the infrastructure team group and 
 
 ## CI/CD development pipeline
 
-| Availability            | Related concepts                                                         |
-| ----------------------- | ------------------------------------------------------------------------ |
-| [All plans][co-pricing] | [`grants`][kb-grants], [`groups`][kb-targets-groups],  [`tags`][kb-tags] |
+| Availability            | Related concepts                                                               |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| [All plans][co-pricing] | [`grants`][docs-grants], [`groups`][docs-targets-groups],  [`tags`][docs-tags] |
 
 This example restricts access to deployment pipeline components based on team roles. DevOps and SRE (site reliability engineering) teams often need to secure deployment pipelines, ensuring that developers can access development tools while restricting production access to the DevOps team. This setup creates appropriate boundaries in your software delivery process while enabling automated deployments.
 
@@ -520,17 +592,23 @@ This example restricts access to deployment pipeline components based on team ro
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
 
-This example separates access to development, CI/CD, and production environments. Developers can access development resources, while the DevOps team can access build tools and production. The interesting part is that devices [tagged][kb-tags] with `tag:ci` can also manage device tags, enabling automated deployment processes to tag resources appropriately as they progress through environments.
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
+
+This example separates access to development, CI/CD, and production environments. Developers can access development resources, while the DevOps team can access build tools and production. The interesting part is that devices [tagged][docs-tags] with `tag:ci` can also manage device tags, enabling automated deployment processes to tag resources appropriately as they progress through environments.
 
 To implement this example, you need to define the developer and DevOps groups and tag the appropriate resources in each environment. This example provides a balance between security separation and automation capabilities. The CI/CD system can manage tags, allowing it to handle the entire deployment pipeline without direct human intervention. This approach does require careful security around the CI/CD system itself, as it has elevated privileges in the tailnet.
 
 ## Monitor application access
 
-| Availability            | Related concepts                                                        |
-| ----------------------- | ----------------------------------------------------------------------- |
-| [All plans][co-pricing] | [`grants`][kb-grants], [`groups`][kb-targets-groups], [`tags`][kb-tags] |
+| Availability            | Related concepts                                                              |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| [All plans][co-pricing] | [`grants`][docs-grants], [`groups`][docs-targets-groups], [`tags`][docs-tags] |
 
 This example enables monitoring server access to services on specific ports across the tailnet. DevOps or SRE teams often need monitoring tools to query logs and metrics from services in the tailnet. This approach lets monitoring servers to access specific application ports without granting full tailnet access, balancing observability needs with security.
 
@@ -558,9 +636,15 @@ This example enables monitoring server access to services on specific ports acro
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
 
-This example lets monitoring servers access specific ports (HTTP, HTTPS, and Prometheus node exporter) on logging devices. The DevOps team has full access to both monitoring and logging infrastructure and can manage which devices have [tags][kb-tags] for these roles. This creates a clean separation between the monitoring infrastructure and the monitored services.
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
+
+This example lets monitoring servers access specific ports (HTTP, HTTPS, and Prometheus node exporter) on logging devices. The DevOps team has full access to both monitoring and logging infrastructure and can manage which devices have [tags][docs-tags] for these roles. This creates a clean separation between the monitoring infrastructure and the monitored services.
 
 To implement this example, you need to define the DevOps group and tag the appropriate devices for monitoring and logging roles. This example restricts monitoring access to only the necessary ports, reducing the attack surface while maintaining observability. You should tailor the port restrictions to your specific monitoring tools and protocols.
 
@@ -568,9 +652,9 @@ To implement this example, you need to define the DevOps group and tag the appro
 
 ## Network microsegmentation
 
-| Availability            | Related concepts                                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [All plans][co-pricing] | [`grants`][kb-grants], [`groups`][kb-targets-groups],  [`tags`][kb-tags], [autogroups][kb-targets-autogroups] |
+| Availability            | Related concepts                                                                                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [All plans][co-pricing] | [`grants`][docs-grants], [`groups`][docs-targets-groups],  [`tags`][docs-tags], [autogroups][docs-targets-autogroups] |
 
 > **Tip:**
 >
@@ -601,19 +685,25 @@ This example implements logical tailnet segmentation with support team access ac
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
 
 This example creates isolated tailnet segments with controlled cross-segment access. Support team members and devices tagged for support can access both segments, but only on port `443` (HTTPS). This lets the support team access web interfaces and APIs in each segment without granting broader access to all protocols.
 
-To implement this example, you need to define the support team [group][kb-targets-groups], [tag][kb-tags] devices in each segment, and tag support tools. [Admin](/docs/reference/user-roles/)s can assign the support tag to devices as needed. This example does not define communication within each segment; you would need additional grants to let devices within a segment to communicate with each other. This approach provides strong isolation with controlled exceptions for support access, reducing the risk of lateral movement during security incidents.
+To implement this example, you need to define the support team [group][docs-targets-groups], [tag][docs-tags] devices in each segment, and tag support tools. [Admin](/docs/reference/user-roles/)s can assign the support tag to devices as needed. This example does not define communication within each segment; you would need additional grants to let devices within a segment to communicate with each other. This approach provides strong isolation with controlled exceptions for support access, reducing the risk of lateral movement during security incidents.
 
 ## VPC access
 
-| Availability            | Related concepts                                                                                                                                                  |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [All plans][co-pricing] | [`grants`][kb-grants], [`groups`][kb-targets-groups], [`tags`][kb-tags], [`autogroups`][kb-targets-autogroups], [`autoApprovers`][kb-policy-syntax-autoapprovers] |
+| Availability            | Related concepts                                                                                                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [All plans][co-pricing] | [`grants`][docs-grants], [`groups`][docs-targets-groups], [`tags`][docs-tags], [`autogroups`][docs-targets-autogroups], [`autoApprovers`][docs-policy-syntax-autoapprovers] |
 
-This example enables developer access to VPC resources with [subnet][kb-subnets] peering capabilities. When your organization uses VPCs in cloud providers, you might want to let developers access these resources while maintaining proper subnet isolation and routing. This approach is particularly useful for secure access to cloud resources without public exposure.
+This example enables developer access to VPC resources with [subnet][docs-subnets] peering capabilities. When your organization uses VPCs in cloud providers, you might want to let developers access these resources while maintaining proper subnet isolation and routing. This approach is particularly useful for secure access to cloud resources without public exposure.
 
 ```json
 {
@@ -644,21 +734,27 @@ This example enables developer access to VPC resources with [subnet][kb-subnets]
 }
 ```
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
 
 This example enables bidirectional communication between two VPC subnets and grants developers access to both. [Admin](/docs/reference/user-roles/)s can access and manage the VPC peering devices. The `autoApprovers` section automatically approves subnet routes for the VPCs, eliminating the need for manual approval in the Tailscale admin console.
 
-To implement this example, you need to define the developer [group][kb-targets-groups], [tag][kb-tags] the VPC peering devices, and configure [subnet routing][kb-subnets]. For this to work properly with subnet routing, you might need to disable subnet route masquerading to allow direct communication between subnets. This example lets both human users and devices within the subnets communicate with each other, enabling complex hybrid cloud architectures. This example requires careful management of subnet addressing to avoid conflicts and proper configuration of cloud tailnet settings.
+To implement this example, you need to define the developer [group][docs-targets-groups], [tag][docs-tags] the VPC peering devices, and configure [subnet routing][docs-subnets]. For this to work properly with subnet routing, you might need to disable subnet route masquerading to allow direct communication between subnets. This example lets both human users and devices within the subnets communicate with each other, enabling complex hybrid cloud architectures. This example requires careful management of subnet addressing to avoid conflicts and proper configuration of cloud tailnet settings.
 
-You can also use [auto approvers][kb-policy-syntax-autoapprovers] to automatically approve routes.
+You can also use [auto approvers][docs-policy-syntax-autoapprovers] to automatically approve routes.
 
 ## Use Tailscale Peer Relays
 
-| Availability            | Related concepts                               |
-| ----------------------- | ---------------------------------------------- |
-| [All plans][co-pricing] | [peer relays][kb-peer-relays], [tags][kb-tags] |
+| Availability            | Related concepts                                   |
+| ----------------------- | -------------------------------------------------- |
+| [All plans][co-pricing] | [peer relays][docs-peer-relays], [tags][docs-tags] |
 
-The following example lets all devices with the tag `tag:us-east-vpc` use [Tailscale Peer Relays][kb-peer-relays] tagged with `tag:us-east-relays` as underlay network relays when communicating with other devices in the tailnet. That means that other devices in the tailnet can use a device tagged with `tag:us-east-relays` as an underlay network relay when communicating with devices tagged with `tag:us-east-vpc`. It uses the `tailscale.com/cap/relay` [application capability][kb-grant-app-capabilities] to enable peer relay functionality.
+The following example lets all devices with the tag `tag:us-east-vpc` use [Tailscale Peer Relays][docs-peer-relays] tagged with `tag:us-east-relays` as underlay network relays when communicating with other devices in the tailnet. That means that other devices in the tailnet can use a device tagged with `tag:us-east-relays` as an underlay network relay when communicating with devices tagged with `tag:us-east-vpc`. It uses the `tailscale.com/cap/relay` [application capability][docs-grant-app-capabilities] to enable peer relay functionality.
 
 ```json
 {
@@ -674,7 +770,7 @@ The following example lets all devices with the tag `tag:us-east-vpc` use [Tails
 }
 ```
 
-For this to work, you must also [configure the peer relay devices][kb-peer-relays-configure] using the `tailscale set` command and create a basic grant policy that permits overlay network access to devices with the `tag:us-east-vpc` tag. For example, this grant policy lets all members of the tailnet access devices with the `tag:us-east-vpc` tag on TCP ports 80 and 443.
+For this to work, you must also [configure the peer relay devices][docs-peer-relays-configure] using the `tailscale set` command and create a basic grant policy that permits overlay network access to devices with the `tag:us-east-vpc` tag. For example, this grant policy lets all members of the tailnet access devices with the `tag:us-east-vpc` tag on TCP ports 80 and 443.
 
 ```json
 {
@@ -696,7 +792,7 @@ Remember that grants operate on a default-deny basis, so you must explicitly all
 
 [ar-allow-access-to-different-environments-using-device-posture]: #allow-access-to-different-environments-using-device-posture
 
-[ar-allow-access-to-kubernetes-operator-with-privileges]: #allow-access-to-kubernetes-operator-with-privileges
+[ar-allow-access-to-kubernetes-operator-with-privileges]: #allow-access-to-the-kubernetes-operator-with-privileges
 
 [ar-allow-access-to-resources-based-on-device-posture]: #allow-access-to-resources-based-on-device-posture
 
@@ -728,47 +824,47 @@ Remember that grants operate on a default-deny basis, so you must explicitly all
 
 [co-pricing]: /pricing
 
-[kb-acls]: /docs/features/access-control/acls
+[docs-acls]: /docs/features/access-control/acls
 
-[kb-app-connectors]: /docs/features/app-connectors
+[docs-app-connectors]: /docs/features/app-connectors
 
-[kb-device-posture]: /docs/features/device-posture
+[docs-device-posture]: /docs/features/device-posture
 
-[kb-exit-nodes]: /docs/features/exit-nodes
+[docs-exit-nodes]: /docs/features/exit-nodes
 
-[kb-grant-app-capabilities]: /docs/features/access-control/grants/grants-app-capabilities
+[docs-grant-app-capabilities]: /docs/features/access-control/grants/grants-app-capabilities
 
-[kb-grants]: /docs/features/access-control/grants
+[docs-grants]: /docs/features/access-control/grants
 
-[kb-ipsets]: /docs/features/tailnet-policy-file/ip-sets
+[docs-ipsets]: /docs/features/tailnet-policy-file/ip-sets
 
-[kb-kubernetes-operator]: /docs/kubernetes-operator
+[docs-kubernetes-operator]: /docs/kubernetes-operator
 
-[kb-peer-relays]: /docs/features/peer-relay
+[docs-peer-relays]: /docs/features/peer-relay
 
-[kb-peer-relays-configure]: /docs/features/peer-relay#step-1
+[docs-peer-relays-configure]: /docs/features/peer-relay#step-1
 
-[kb-policy-syntax-autoapprovers]: /docs/reference/syntax/policy-file#autoapprovers
+[docs-policy-syntax-autoapprovers]: /docs/reference/syntax/policy-file#autoapprovers
 
-[kb-sharing]: /docs/features/sharing
+[docs-sharing]: /docs/features/sharing
 
-[kb-subnets]: /docs/features/subnet-routers
+[docs-subnets]: /docs/features/subnet-routers
 
-[kb-tags]: /docs/features/tags
+[docs-tags]: /docs/features/tags
 
-[kb-tailnet]: /docs/concepts/tailnet
+[docs-tailnet]: /docs/concepts/tailnet
 
-[kb-tailnet-policy-file]: /docs/features/tailnet-policy-file
+[docs-tailnet-policy-file]: /docs/features/tailnet-policy-file
 
-[kb-targets-autogroups]: /docs/reference/targets-and-selectors#autogroups
+[docs-targets-autogroups]: /docs/reference/targets-and-selectors#autogroups
 
-[kb-targets-groups]: /docs/reference/targets-and-selectors#groups
+[docs-targets-groups]: /docs/reference/targets-and-selectors#groups
 
-[kb-versions]: /docs/reference/tailscale-client-versions
+[docs-versions]: /docs/reference/tailscale-client-versions
 
-[kb-via]: /docs/features/access-control/grants/grants-via
+[docs-via]: /docs/features/access-control/grants/grants-via
 
-[kb-zero-trust]: /docs/concepts/zero-trust
+[docs-zero-trust]: /docs/concepts/zero-trust
 
 [ln-network-microsegmentation]: /learn/network-microsegmentation
 

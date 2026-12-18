@@ -1,0 +1,14 @@
+{
+  "_expect": {
+    "decision": "ask",
+    "reason": "proxmox-ops (qm destroy): confirm a backup or snapshot"
+  },
+  "session_id": "tests",
+  "cwd": "/nonexistent/project",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "ssh -p 22 root@pve.example.com bash -s <<EOF\nqm list\nqm destroy 104\nEOF",
+    "description": "test case"
+  }
+}

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Fake tailscale CLI for tests/run.sh (diagnose.sh). Logs its argv to $TEST_LOG
+# and answers from $FAKE_TS_SCENARIO: ok | derp | stopped | udp-blocked |
+# peer-offline. It never talks to a daemon.
+set -u
+: "${TEST_LOG:?TEST_LOG must be set}"
+{ printf 'tailscale'; printf ' %q' "$@"; printf '\n'; } >> "$TEST_LOG"
+scenario="${FAKE_TS_SCENARIO:-ok}"
+
+case "${1:-}" in
+  status)
+    state=Running; online=true
+    [ "$scenario" = stopped ] && state=Stopped
+    [ "$scenario" = peer-offline ] && online=false
+    cat <<JSON
+{"_imitates":"tailscale status --json, 1.9x client shape (hand-written)","BackendState":"$state","Self":{"Online":true},"Peer":{"nodekey:0001":{"HostName":"nas","DNSName":"nas.tailnet-name.ts.net.","Online":$online,"Relay":"par","TailscaleIPs":[]}}}
+JSON
+    ;;
+  netcheck)
+    udp=true; [ "$scenario" = udp-blocked ] && udp=false
+    cat <<TXT
+
+Report:
+	* UDP: $udp
+	* IPv4: yes, 203.0.113.5:41641
+	* MappingVariesByDestIP: false
+	* PortMapping:
+	* Nearest DERP: Paris
+TXT
+    ;;
+  ping)
+    if [ "$scenario" = derp ]; then
+      echo "pong from nas (198.51.100.7) via DERP(par) in 30ms"
+    else
+      echo "pong from nas (198.51.100.7) via 203.0.113.9:41641 in 12ms"
+    fi
+    ;;
+  *) echo "fake tailscale: unsupported command: $*" >&2; exit 1 ;;
+esac

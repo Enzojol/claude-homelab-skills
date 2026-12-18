@@ -1,0 +1,7 @@
+# Default rules, plus an allowlist for the fake keys the offline tests use.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "fake keys in tests and eval fixtures"
+regexes = ['''tskey-api-(pasted|kEVAL-0000NotARealKey0000)''', '''NotARealKey''']

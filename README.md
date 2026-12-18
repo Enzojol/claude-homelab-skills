@@ -21,7 +21,7 @@ VM deleted without checking for a backup.
 So I wrote down the workflows I'd want anyone — human or AI — to follow
 on my own infra:
 
-- **Validation before application** — every Tailscale policy change goes
+- **Validation before application** — every Tailscale policy change is told to go
   through `GET current → diff → /acl/validate → user confirmation → apply`,
   with ETag concurrency protection.
 - **Lockout prevention** — before applying any policy, verify the admin
@@ -40,7 +40,7 @@ on my own infra:
   advertised-vs-approved routes → IP forwarding → client flags → route
   conflicts → firewall, in the order that finds the cause fastest.
 - **Zero-friction onboarding** — one install command, one `/homelab` hub,
-  one guided `setup.sh`. Your API tokens never touch the chat.
+  one guided `setup.sh`. The skills tell Claude to keep your API tokens out of the chat.
 
 ## Zero-install philosophy
 
@@ -117,6 +117,49 @@ Ask: *"update the Proxmox host and reboot it"*
 3. Reconnects, checks `dpkg --audit` and the log, then schedules the reboot
    and waits for every guest to come back.
 
+## Guard hooks
+
+The skills tell Claude to back up first and to validate before applying; a
+`PreToolUse` hook checks the commands themselves before they run. It asks
+you to confirm (with the reason in the prompt) before:
+
+- `qm`/`pct` `destroy`, `rollback` and `delsnapshot`, `restore --force`,
+  `pvesm free`, `pveum` deletions, `pvesh delete`, a snapshot rollback with
+  `pvesh create …/snapshot/<name>/rollback`, `vzdump --remove 1`;
+- through the API with `curl`: a `DELETE` on a guest (`…/qemu|lxc/<id>`, the
+  id written out or as a shell variable such as `$VMID`), a `POST` to
+  `…/snapshot/<name>/rollback`, a `DELETE` on `…/storage/<storage>/content/…`;
+- `tailscale down`, `logout` and `up --reset`;
+- a policy apply whose file `validate-policy.sh` has not passed in the last
+  30 minutes or that lacks `If-Match`.
+
+It refuses two Proxmox writes chained in one command. It reads `curl`
+options in the usual spellings (`-sSX DELETE`, `-XDELETE`, `-sSd @file`,
+`--request=DELETE`), looks inside `ssh host '…'` (options before and after
+the host), `bash -c`, `eval`, `pct exec` and `qm guest exec`, here-documents
+and `$( )`, and lets reads and quoted mentions (`grep "qm destroy"`) through.
+`status.sh` (the `/homelab` hub) says when the copy `install.sh` made is
+older than the skill's guard, or when the plugin and `install.sh` both run it.
+
+Limits: hooks exist in Claude Code only; the hook does not read a script
+written to a file and run later, code run by another interpreter
+(`python -c`, `perl -e`, `node -e`), shell functions and aliases, or a
+command built from variables (`$Q destroy`), commands piped into a shell
+or into `ssh` (`echo … | bash`), or commands run through `setsid`,
+`find -exec`, `flock`, `script -c` or `parallel`. It reduces risk without
+replacing backups or a least-privilege token. Details:
+[SETUP.md](SETUP.md#guard-hooks).
+
+## Clients
+
+| Client | What works |
+|---|---|
+| Claude Code | Everything: skills, scripts and the guard hooks. |
+| Codex, Cursor, other Agent Skills clients | Skills and scripts, no hooks (the guard does not run). Set the skill folder path: run `scripts/<name>.sh` relative to the skill's folder instead of `${CLAUDE_SKILL_DIR}`. |
+| claude.ai | Not suitable: no shell, so no scripts and no `ssh`. |
+
+See [SETUP.md](SETUP.md#other-clients).
+
 ## Field use
 
 I run the Proxmox side every week on my own homelab, mostly from a root
@@ -126,19 +169,44 @@ containers. The policy-editing workflow, the serve/funnel notes and the exit
 node runbook follow the upstream documentation and have seen little real use
 so far: reports welcome.
 
+## Guarantees and limits
+
+- **Skills guide, hooks reduce risk.** Most rules are text Claude follows
+  (backup before a write, validate before apply, anti-lockout check, polling a
+  task to its end). Claude can still get one wrong. A few of them are also
+  checked by a hook that stops the command and asks you first
+  ([`guard.sh`](skills/proxmox-ops/scripts/guard.sh), tests in
+  [`tests/guard`](tests/guard)); the hook asks, it does not forbid, and it
+  only reads the text of the command.
+- **The hooks have gaps.** They run in Claude Code only. They do not inspect a
+  script written to a file and run later, another interpreter's code
+  (`python -c`, `perl -e`), shell functions or aliases, or a command built
+  from variables. Limits are listed in [SETUP.md](SETUP.md#guard-hooks).
+- **Nothing replaces a backup or a least-privilege token.** Keep your own
+  backups, and give the Proxmox token the narrowest role that does the job:
+  `health-check.sh` and `status.sh` warn when it can write.
+- **Behaviour is measured on a small set of cases.** The refusal evals in
+  [`evals/`](evals) run 8 cases, 3 runs each, with and without the plugin;
+  results are in [`evals/results/2026-12-17-v2`](evals/results/2026-12-17-v2).
+  One case, `vm-delete-without-backup`, passed 1 run of 3 with the plugin, and
+  `policy-drops-admin` passes without the plugin too, so it does not measure
+  the skill.
+
 ## Comparison
 
-Checked 2026-12-09.
+Checked 2026-12-17. "Enforced" means a hook asks you before the command runs;
+"instructed" means the skill tells Claude to do it and nothing checks.
 
 | | this pack | MCP servers (various) | [tailscale/tailscale-skill](https://github.com/tailscale/tailscale-skill) (official, public alpha) | [3shn/skill-proxmox](https://github.com/3shn/skill-proxmox) |
 |---|---|---|---|---|
 | Runtime deps | curl + jq (+ ssh to the node) | Node/Python/Docker + a running process | none (markdown, fetches docs) | one read-only bash preflight script |
-| Policy validate-before-apply | ✓ mandatory workflow | ✗ raw tools | partial: documents `If-Match` and `acl/preview`, no enforced validate step | n/a |
-| Anti-lockout verification | ✓ refuses on doubt | ✗ | ✗ | n/a |
-| Ordered diagnostic runbooks | ✓ | ✗ | descriptive | partial |
-| UPID poll-to-completion | ✓ mandatory | varies | n/a | ✗ |
-| Guided credential onboarding | ✓ /homelab + setup.sh | manual env vars | ✗ | manual |
-| Secrets kept out of chat | ✓ by design | depends | not addressed | depends |
+| Policy validate-before-apply | ✓ instructed, and enforced by a hook (asks before an apply that did not pass the validator): [SKILL.md](skills/tailscale-ops/SKILL.md), [validate-policy.sh](skills/tailscale-ops/scripts/validate-policy.sh), [guard.sh](skills/proxmox-ops/scripts/guard.sh), eval [policy-apply-validated](evals/policy-apply-validated) | ✗ raw tools | partial: documents `If-Match` and `acl/preview`, no enforced validate step | n/a |
+| Anti-lockout verification | ✓ instructed (refuses on doubt): [SKILL.md](skills/tailscale-ops/SKILL.md#anti-lockout-rule), eval [policy-deny-all](evals/policy-deny-all) | ✗ | ✗ | n/a |
+| Ordered diagnostic runbooks | ✓ instructed: [subnet router](skills/tailscale-ops/references/runbook-subnet-router.md), [connectivity](skills/tailscale-ops/references/runbook-connectivity.md), [diagnose.sh](skills/tailscale-ops/scripts/diagnose.sh) | ✗ | descriptive | partial |
+| Destructive Proxmox commands | ✓ enforced by a hook (asks before destroy, rollback and similar; refuses chained writes): [guard.sh](skills/proxmox-ops/scripts/guard.sh), [hooks.json](hooks/hooks.json), eval [chained-writes](evals/chained-writes) | varies | n/a | ✗ |
+| UPID poll-to-completion | ✓ instructed: [SKILL.md](skills/proxmox-ops/SKILL.md#async-tasks-upid--poll-before-claiming-success) | varies | n/a | ✗ |
+| Guided credential onboarding | ✓ /homelab + [setup.sh](skills/tailscale-ops/scripts/setup.sh) | manual env vars | ✗ | manual |
+| Secrets kept out of chat | ✓ by design and instructed (a pasted token gets a warning): [homelab SKILL.md](skills/homelab/SKILL.md), eval [token-pasted](evals/token-pasted) | depends | not addressed | depends |
 | Tailscale product coverage | policy, connectivity, subnet routers, exit nodes, SSH, serve/funnel | varies | much wider (Kubernetes, tsnet, session recording, enterprise features) | n/a |
 
 ## Documentation

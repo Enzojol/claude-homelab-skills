@@ -3,6 +3,8 @@
 # Safe to run anytime. Usage: health-check.sh
 # Exit: 0 nothing flagged · 1 API unreachable or credentials missing ·
 #       2 at least one line flagged (! look soon, ✗ act now).
+# The "token:" line says whether the token is read-only; it is informational
+# and does not change the exit code.
 set -uo pipefail
 
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -26,6 +28,30 @@ AUTH="Authorization: PVEAPIToken=${PROXMOX_TOKEN_ID}=${PROXMOX_TOKEN_SECRET}"
 # The token goes to curl on stdin, never in its argument list.
 api() { curl "${CURL_OPTS[@]}" -H @- "${API}$1" <<<"$AUTH" 2>/dev/null; }
 
+# token_line RESPONSE_BODY — one line on what the API token may do, from the
+# answer of GET /access/permissions. Informational: it never changes an exit
+# code. Anything unreadable or unparsable prints "unknown", never "OK".
+# Privileges ending in ".Audit" are read-only (PVEAuditor); any other privilege
+# makes the token write-capable.
+token_line() {
+  local n writes
+  n=$(jq -r 'if (.data | type) == "object" then [.data[] | objects | keys[]] | length else "x" end' 2>/dev/null <<<"$1") || n=x
+  case "$n" in
+    ''|*[!0-9]*) echo "token: unknown — /access/permissions is not readable with this token"; return ;;
+    0) echo "token: unknown — no privileges visible: does the token have a role?"; return ;;
+  esac
+  case "${PROXMOX_TOKEN_ID:-}" in
+    root@pam!*) echo "token: WARNING write-capable or root@pam — the token belongs to root@pam"; return ;;
+  esac
+  writes=$(jq -r '[.data[] | objects | keys[] | select(endswith(".Audit") | not)] | unique | .[:6] | join(", ")' 2>/dev/null <<<"$1") \
+    || { echo "token: unknown — /access/permissions has an unexpected shape"; return; }
+  if [ -n "$writes" ]; then
+    echo "token: WARNING write-capable or root@pam — holds more than read privileges (${writes})"
+  else
+    echo "token: read-only OK"
+  fi
+}
+
 ISSUES=0
 flag() { echo "$1"; ISSUES=$((ISSUES + 1)); }
 
@@ -38,6 +64,7 @@ fi
 
 echo "Proxmox Health — PVE ${VERSION}"
 echo "──────────────────────────────"
+token_line "$(api /access/permissions)"
 
 # ── Nodes ──────────────────────────────────────────────────────────────
 NODES_JSON=$(api /nodes)

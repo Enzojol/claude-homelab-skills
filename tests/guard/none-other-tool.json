@@ -1,0 +1,14 @@
+{
+  "_expect": {
+    "decision": "none",
+    "reason": ""
+  },
+  "session_id": "tests",
+  "cwd": "/nonexistent/project",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Read",
+  "tool_input": {
+    "command": "qm destroy 104",
+    "file_path": "/tmp/x"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "_expect": {
+    "decision": "none",
+    "reason": ""
+  },
+  "_setup": "validated",
+  "session_id": "tests",
+  "cwd": "@CWD@",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "curl -sSH 'If-Match: \"abc123\"' -H @- --data-binary=@policy.hujson https://api.tailscale.com/api/v2/tailnet/-/acl",
+    "description": "test case"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_expect": {
+    "decision": "none",
+    "reason": ""
+  },
+  "session_id": "tests",
+  "cwd": "/nonexistent/project",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "pct config 105",
+    "description": "test case"
+  }
+}

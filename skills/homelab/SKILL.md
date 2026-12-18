@@ -1,6 +1,6 @@
 ---
 name: homelab
-description: Homelab skills hub — status of the Proxmox and Tailscale connections, credential checks, guided setup for proxmox-ops and tailscale-ops
+description: Homelab skills hub — status of the Proxmox and Tailscale connections, credential checks, guided setup for proxmox-ops and tailscale-ops. Use when the user types /homelab, or asks whether the homelab connections and tokens work.
 disable-model-invocation: true
 metadata:
   author: Enzo (@Enzojol)
@@ -19,7 +19,8 @@ Run:
 bash "${CLAUDE_SKILL_DIR}/scripts/status.sh"
 ```
 
-Print its output as it is. The script reads the credentials file itself.
+Print its output as it is (outside Claude Code, run `scripts/status.sh`
+from this skill's folder). The script reads the credentials file itself.
 Never open, read or print `~/.config/claude-homelab/credentials.env`: it
 holds the secrets.
 
@@ -72,4 +73,7 @@ All connected. Try:
   never touches guests.
 - If `status.sh` reports both services not configured, show both
   mini-guides after the panel.
+- If Claude Code's permission checks refuse a command, do not look for
+  another way to run it. Finish what does not depend on it, then give the
+  user the exact command and the reason, and let them run it.
 - End every response with `→ Next: <single concrete action>`.

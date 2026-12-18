@@ -1,0 +1,14 @@
+{
+  "_expect": {
+    "decision": "ask",
+    "reason": "proxmox-ops (pvesh delete): confirm a backup or snapshot"
+  },
+  "session_id": "tests",
+  "cwd": "/nonexistent/project",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "pvesh delete /nodes/pve/qemu/104/snapshot/pre-upgrade",
+    "description": "test case"
+  }
+}

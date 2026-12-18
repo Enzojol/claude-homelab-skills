@@ -30,7 +30,7 @@ golden rule in SKILL.md.
 |---|---|
 | `pct list` | All CTs on node |
 | `pct config <vmid>` | Look for `mpN:` lines with a `/host/path` source (bind mounts: no `pct snapshot`), `onboot`, `startup`, `devN` |
-| `pct create <vmid> <store>:vztmpl/<tmpl> ...` | See SKILL.md pattern; `--unprivileged 1` default choice |
+| `pct create <vmid> <store>:vztmpl/<tmpl> ...` | See `runbook-create-lxc.md`; `--unprivileged 1` default choice |
 | `pct set <vmid> --onboot 1 --startup order=<n>[,up=<s>]` | Start at host boot, in order |
 | `pct set <vmid> --dev0 /dev/net/tun` | Device passthrough, e.g. for Tailscale inside the CT; restart the CT after |
 | `pct set <vmid> --features nesting=1,keyctl=1` | Replaces the whole `features` value: include the ones already set |

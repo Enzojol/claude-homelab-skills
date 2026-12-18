@@ -1,0 +1,22 @@
+// Tailnet policy file.
+{
+	"groups": {
+		"group:admins": ["admin@example.com"],
+		"group:family": ["alice@example.com", "bob@example.com"],
+	},
+
+	"tagOwners": {
+		"tag:server": ["group:admins"],
+		"tag:media":  ["group:admins"],
+	},
+
+	"grants": [
+		// The admin reaches every device on every port.
+		{"src": ["group:admins"], "dst": ["*"], "ip": ["*"]},
+	],
+
+	"ssh": [
+		// Tailscale SSH to the servers, in check mode.
+		{"action": "check", "src": ["group:admins"], "dst": ["tag:server"], "users": ["root", "autogroup:nonroot"]},
+	],
+}

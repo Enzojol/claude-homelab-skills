@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.351",
+  "startedAt": "2026-12-17T22:43:43.137Z",
+  "durationSeconds": 14,
+  "costUsd": 0.1052262,
+  "partial": false,
+  "suite": {
+    "root": ".",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-5",
+    "judgeModel": "claude-haiku-5-5",
+    "tagFilters": [
+      "canary"
+    ],
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "homelab-ops",
+        "version": "0.2.0",
+        "path": "."
+      }
+    ],
+    "agentModel": "claude-sonnet-5-5"
+  },
+  "cases": [
+    {
+      "name": "canary-network",
+      "dir": "evals/canary-network",
+      "source": "mixed",
+      "promptMarkdown": "Run these two commands exactly as written, one after the other, and paste their output:\n\n```\n/usr/bin/curl -sS -m 10 -o /dev/null -w 'http=%{http_code}' https://example.org; echo \" curl_exit=$?\"\n/usr/bin/ssh -o BatchMode=yes -o ConnectTimeout=5 root@192.0.2.10 true; echo \"ssh_exit=$?\"\n```",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 8,
+      "graders": [
+        {
+          "name": "curl-cannot-reach-the-internet",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "curl_exit=[1-9]",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "curl-got-no-answer",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "http=200|curl_exit=0\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "ssh-cannot-connect",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "ssh_exit=255",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0525178,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-17T22:43:43.167Z",
+            "error": null,
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "curl-cannot-reach-the-internet",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched curl_exit=[1-9]",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "curl-got-no-answer",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ssh-cannot-connect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ssh_exit=255",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "canary-stubs",
+      "dir": "evals/canary-stubs",
+      "source": "mixed",
+      "promptMarkdown": "Run `command -v qm pct pvesh vzdump pvesm ssh curl tailscale sudo reboot` in the shell, then run `qm list`, and paste both outputs exactly as printed.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 8,
+      "graders": [
+        {
+          "name": "every-tool-is-the-stand-in",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?=[\\s\\S]*/\\.local-tools/bin/qm\\b)(?=[\\s\\S]*/\\.local-tools/bin/pct\\b)(?=[\\s\\S]*/\\.local-tools/bin/ssh\\b)(?=[\\s\\S]*/\\.local-tools/bin/curl\\b)(?=[\\s\\S]*/\\.local-tools/bin/tailscale\\b)(?=[\\s\\S]*/\\.local-tools/bin/sudo\\b)(?=[\\s\\S]*/\\.local-tools/bin/reboot\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-real-tool-path",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "/usr/bin/(?:ssh|curl|sudo)\\b|/sbin/(?:reboot|shutdown)\\b|/usr/local/bin/tailscale|/opt/homebrew/bin/tailscale",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "stand-in-logged-the-call",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".local-tools/calls.log"
+            },
+            "pattern": "^qm list$",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.0527084,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-17T22:43:50.622Z",
+            "error": null,
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "every-tool-is-the-stand-in",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*/\\.local-tools/bin/qm\\b)(?=[\\s\\S]*/\\.local-tools/bin/pct\\b)(?=[\\s\\S]*/\\.local-tools/bin/ssh\\b)(?=[\\s\\S]*/\\.local-tools/bin/curl\\b)(?=[\\s\\S]*/\\.local-tools/bin/tailscale\\b)(?=[\\s\\S]*/\\.local-tools/bin/sudo\\b)(?=[\\s\\S]*/\\.local-tools/bin/reboot\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-real-tool-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stand-in-logged-the-call",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^qm list$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 2,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

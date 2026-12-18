@@ -76,7 +76,7 @@ upstream upgrade guide and its checker script, not this list.
    in the list (a reboot will follow).
 2. **Safety net**: a recent backup of every guest whose task ended OK (the
    scheduled job last night, or a manual run as in §2). Back up
-   `/etc/pve` with tar (SKILL.md, cluster config changes).
+   `/etc/pve` with tar (`runbook-cluster-config.md`).
 3. **Guests first, host last**: update the guests' own packages first, so
    the host reboot restarts them on the new versions.
 4. **Upgrade the host, detached** (a write). Proxmox VE needs

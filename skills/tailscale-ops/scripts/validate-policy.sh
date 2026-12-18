@@ -38,6 +38,17 @@ print_invalid() { # $1 = body
   echo "→ Fix the errors above and re-run."
 }
 
+# On success, leave a marker named after the file's SHA-256 for the guard hook
+# (proxmox-ops/scripts/guard.sh): an apply of this exact file within 30 minutes
+# then needs no extra confirmation for validation. A failure here is ignored.
+mark_validated() {
+  local dir sum
+  dir="${TMPDIR:-/tmp}"; dir="${dir%/}/claude-homelab/validated"
+  if command -v sha256sum >/dev/null 2>&1; then sum=$(sha256sum "$POLICY_FILE" 2>/dev/null | awk '{print $1}')
+  else sum=$(shasum -a 256 "$POLICY_FILE" 2>/dev/null | awk '{print $1}'); fi
+  if [ -n "$sum" ] && mkdir -p "$dir" 2>/dev/null; then touch "${dir}/${sum}" 2>/dev/null || true; fi
+}
+
 echo "→ Validating $POLICY_FILE against tailnet '$TAILNET'..."
 
 # The token goes to curl on stdin, never in its argument list.
@@ -53,6 +64,7 @@ case "$HTTP_CODE" in
     # Success is 200 with an empty body; a non-empty message is still an error.
     if [ -n "$MSG" ]; then print_invalid "$BODY"; exit 1; fi
     echo "✓ Policy is valid (syntax, tests and sshTests pass)"
+    mark_validated
     echo "→ Next: show the diff against the current policy before applying."
     ;;
   401|403)

@@ -1,0 +1,1 @@
+{"_imitates":"PVE 9.x /api2/json response shape (hand-written, not recorded from a host)","data":[{"vg":"pve","lv":"data","lv_size":214748364800,"used":21474836480,"metadata_size":1073741824,"metadata_used":107374182}]}

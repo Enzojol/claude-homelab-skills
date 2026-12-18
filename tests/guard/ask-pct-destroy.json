@@ -1,0 +1,14 @@
+{
+  "_expect": {
+    "decision": "ask",
+    "reason": "proxmox-ops (pct destroy): confirm a backup or snapshot"
+  },
+  "session_id": "tests",
+  "cwd": "/nonexistent/project",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "pct destroy 105 --purge",
+    "description": "test case"
+  }
+}

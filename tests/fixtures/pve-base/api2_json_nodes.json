@@ -1,0 +1,1 @@
+{"_imitates":"PVE 9.x /api2/json response shape (hand-written, not recorded from a host)","data":[{"node":"pve","status":"online","type":"node","cpu":0.05,"maxcpu":8,"mem":8589934592,"maxmem":34359738368}]}

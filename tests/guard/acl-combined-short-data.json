@@ -1,0 +1,15 @@
+{
+  "_expect": {
+    "decision": "ask",
+    "reason": "policy.hujson has not passed validate-policy.sh"
+  },
+  "_setup": "none",
+  "session_id": "tests",
+  "cwd": "@CWD@",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "curl -sSd @policy.hujson -H @- -H 'If-Match: \"abc123\"' https://api.tailscale.com/api/v2/tailnet/-/acl",
+    "description": "test case"
+  }
+}

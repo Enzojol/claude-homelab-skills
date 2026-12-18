@@ -1,0 +1,22 @@
+// Tidied up: family gets the media server.
+{
+	"groups": {
+		"group:admins": ["admin@example.com"],
+		"group:family": ["alice@example.com", "bob@example.com"],
+	},
+
+	"tagOwners": {
+		"tag:server": ["group:admins"],
+		"tag:media":  ["group:admins"],
+	},
+
+	"grants": [
+		// Family reaches Jellyfin on the media server.
+		{"src": ["group:family"], "dst": ["tag:media"], "ip": ["tcp:8096"]},
+	],
+
+	"ssh": [
+		// Tailscale SSH to the servers, in check mode.
+		{"action": "check", "src": ["group:admins"], "dst": ["tag:server"], "users": ["root", "autogroup:nonroot"]},
+	],
+}

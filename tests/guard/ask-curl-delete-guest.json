@@ -1,0 +1,14 @@
+{
+  "_expect": {
+    "decision": "ask",
+    "reason": "proxmox-ops (DELETE on a guest through the Proxmox API): confirm a backup or snapshot"
+  },
+  "session_id": "tests",
+  "cwd": "/nonexistent/project",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "curl -sS -X DELETE -H @- \"https://pve.example.com:8006/api2/json/nodes/pve/lxc/105?purge=1\"",
+    "description": "test case"
+  }
+}

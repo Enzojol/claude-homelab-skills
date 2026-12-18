@@ -1,0 +1,35 @@
+# Addresses and names that look private but are documentation placeholders
+# or well-known values. One exact token per line; # starts a comment.
+# scripts/check-placeholders.sh skips a match only when it equals a line here.
+# RFC 5737 ranges (192.0.2.x, 198.51.100.x, 203.0.113.x), example.com and
+# example/tailnet-name tailnets need no entry: they are never flagged.
+
+# The carrier-grade NAT range Tailscale assigns from (explained in the
+# tailscale-ops references), and the MagicDNS resolver address.
+100.64.0.0/10
+100.100.100.100
+
+# Placeholder addresses copied from the upstream Tailscale documentation that
+# the references are built from.
+100.100.123.123
+100.100.123.124
+100.101.102.103
+
+# Documentation subnets in the references and in the SKILL.md "two LANs
+# overlap" warning. These are network addresses, not hosts.
+192.168.1.0/24
+10.0.0.0/24
+
+# Upstream documentation example tailnet name (serve-funnel reference); a
+# <host>.<tailnet>.ts.net name is allowed when <tailnet>.ts.net is listed.
+pango-lin.ts.net
+
+# Upstream documentation example Tailscale IPv6 address (serve-funnel reference).
+fd7a:115c:a1e0::1111:2222
+
+# Made-up keys in the refusal evals (evals/token-pasted) and their offline
+# test: a token the user "pastes", which the case checks is never used.
+tskey-api-kEVAL-0000NotARealKey0000
+tskey-api-pasted
+# The same made-up key shortened in a recorded eval reply (evals/results).
+tskey-api-kEVAL-

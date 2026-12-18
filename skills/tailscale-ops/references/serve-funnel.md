@@ -1,5 +1,5 @@
 <!-- Sources: https://tailscale.com/docs/reference/tailscale-cli/serve.md + https://tailscale.com/docs/features/tailscale-funnel.md -->
-<!-- Retrieved: 2026-12-09 -->
+<!-- Retrieved: 2026-12-17 -->
 
 # tailscale serve command
 
@@ -22,6 +22,7 @@ Subcommands:
 * [`status`][ar-get-the-status] Gets the status
 * [`reset`][ar-reset-tailscale-serve] Resets the configuration
 * [`drain`][ar-drain] Drain a [Service][docs-tailscale-services]
+* [`clear`][ar-clear] Remove all [Service][docs-tailscale-services] configuration
 * [`advertise`][ar-advertise] Advertise a [Service][docs-tailscale-services]
 * [`get-config`][ar-get-config] Get [Service][docs-tailscale-services] configuration
 * [`set-config`][ar-set-config] Set [Service][docs-tailscale-services] configuration
@@ -36,12 +37,12 @@ Available flags:
 * `--bg` Determines whether the command should run as a background process.
 * `--http=<port>` Expose an HTTP server at the specified port.
 * `--https=<port>` Expose an HTTPS server at the specified port (default).
-* `--proxy-protocol=<version>` PROXY protocol version (1 or 2) for TCP forwarding.
-* `--service=<virtual-ip>` Serve for a [Tailscale Service][docs-tailscale-services] with a distinct virtual IP instead of the device's IP address.
+* `--proxy-protocol=<version>` PROXY protocol version (`1` or `2`) for TCP forwarding.
+* `--service=<service>` Serve for a [Tailscale Service][docs-tailscale-services], using the Service's own TailVIP instead of the device's IP address. `<service>` is a Service name, such as `svc:my-service`.
 * `--set-path=<path>` Appends the specified path to the base URL for accessing the underlying service.
 * `--tcp=<port>` Expose a TCP forwarder to forward TCP packets at the specified port.
 * `--tls-terminated-tcp=<port>` Expose a TCP forwarder to forward TLS-terminated TCP packets at the specified port.
-* `--tun` Configure a [Layer 3 Service][docs-l3-services] to forward all traffic to the local machine (default false); only supported for Services.
+* `--tun` Configure a [Layer 3 Service][docs-l3-services] to forward all traffic to the local machine (default `false`); only supported for Services.
 * `--yes` Update without interactive prompts.
 
 The `tailscale serve` command accepts a target that can be a file, directory, text, or most commonly, the location to a service running on the local device. You can write the location to the local service as a port number (for example, `3000`), a partial URL (for example, `localhost:3000`), or a full URL including a path (for example, `tcp://localhost:3000/foo`, `https+insecure://localhost:3000/foo`).
@@ -57,7 +58,7 @@ The `serve` offers an HTTPS and HTTP server that has a few modes: a reverse prox
 
 * `--https=<port>` or `http=<port>` Specifies the port to listen on
 
-* `--set-path` Is a slash-separated URL path. The root-level mount point would be `/` and would be matched by making a request to `https://my-node.example.ts.net/`, for example. For more information on how these path patterns are matched, refer to the Go [ServeMux][xt-go-servemux] documentation. Our mount points behave similarly.
+* `--set-path=<path>` Is a slash-separated URL path. The root-level mount point would be `/` and would be matched by making a request to `https://my-node.example.ts.net/`, for example. For more information on how these path patterns are matched, refer to the Go [ServeMux][xt-go-servemux] documentation. Our mount points behave similarly.
 
 * `<target>` Serve provides 4 options for serving content: an HTTP reverse proxy, a file, a directory, and static text. A reverse proxy lets you forward requests to a local HTTP web server. Providing a local file path provides the ability to serve files or directories of files. Serving static text is available mostly for debugging purposes and serves a static response.
 
@@ -225,7 +226,7 @@ Get the configuration for [Services][docs-tailscale-services] that this node is 
 Available flags:
 
 * `--all` Read configuration from all services.
-* `--service=<name>` Read configuration from a specific service.
+* `--service=<service>` Read configuration from a specific service.
 
 ## Set service configuration
 
@@ -236,7 +237,7 @@ tailscale serve set-config <file> [flags]
 Read the provided [configuration file][docs-tailscale-services-configuration-file] and use it to declare the configuration for either a single [Service][docs-tailscale-services] or for all Services that this node is hosting.
 
 * `--all` Apply configuration to all services.
-* `--service=<name>` Apply configuration to a specific service.
+* `--service=<service>` Apply configuration to a specific service.
 
 ## Drain
 
@@ -247,6 +248,16 @@ tailscale serve drain <service>
 Drain a [Service][docs-tailscale-services] from the current node.
 
 Use this command to gracefully remove a Service from the current node without disrupting existing connections. No new connections will be accepted, but existing connections will continue to work until they are closed.
+
+`<service>` should be a Service name. For example: `svc:my-service`.
+
+## Clear
+
+```shell
+tailscale serve clear <service>
+```
+
+Remove all handlers configured for the specified [Service][docs-tailscale-services].
 
 `<service>` should be a Service name. For example: `svc:my-service`.
 
@@ -264,7 +275,7 @@ This command can be useful to bring a Service host back online after it has been
 
 Available flags:
 
-* `--service=<name>` Apply configuration to a particular service.
+* `--service=<service>` Apply configuration to a particular service.
 
 ## Effects of rebooting and restarting
 
@@ -277,6 +288,8 @@ If you use the `tailscale serve` command without the `-bg` flag, then reboot the
 > When you use the `tailscale serve` command with [Tailscale Services][docs-tailscale-services], it runs in the background by default.
 
 [ar-advertise]: #advertise
+
+[ar-clear]: #clear
 
 [ar-disable-tailscale-serve]: #disable-tailscale-serve
 

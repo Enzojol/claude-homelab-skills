@@ -1,56 +1,78 @@
 <!-- Source: https://tailscale.com/docs/reference/examples/acls.md -->
-<!-- Retrieved: 2026-07-19 -->
+<!-- Retrieved: 2026-12-17 -->
 
 # ACL policy examples
 
 Last validated Feb 2, 2026
 
-\[Missing snippet: acls\_legacy\_note.mdx]
+> **Warning:**
+>
+> Tailscale now secures access to resources using [grants][docs-grants], a next-generation access control policy syntax. Grants provide [all original ACL functionality plus additional capabilities][docs-grants-vs-acls].
+>
+> ACLs will continue to work **indefinitely**; Tailscale will not remove support for this first-generation syntax from the product. However, Tailscale recommends [migrating to grants][docs-grants-migration] and using grants for all new tailnet policy file configurations because ACLs will not receive any new features.
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+[docs-grants]: /docs/features/access-control/grants
 
-This topic provides example [access controls (ACLs)][kb-acls] for common scenarios. For information about the syntax, refer to the [tailnet policy syntax][kb-policy-syntax].
+[docs-grants-migration]: /docs/reference/migrate-acls-grants
 
-| **Example**                                                                                                               | **Description**                                                                                                                                                    | **Uses**                                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Allow all][ar-allow-all-default-acl]                                                                                     | The default tailnet policy that lets all devices within the tailnet access other devices in the tailnet.                                                           | [ACLs][kb-acls], [SSH][kb-policy-syntax-ssh]                                                                                                   |
-| [Deny all][ar-deny-all]                                                                                                   | Deny all connections.                                                                                                                                              | [ACLs][kb-acls]                                                                                                                                |
-| [Users can access their own devices][ar-users-can-access-their-own-devices]                                               | All tailnet users can access devices they own unless another policy prevents it.                                                                                   | [ACLs][kb-acls], [SSH][kb-policy-syntax-ssh]                                                                                                   |
-| [Resource-level access policies][ar-resource-level-access-policies]                                                       | Allow specific devices to access specific resources within the tailnet.                                                                                            | [ACLs][kb-acls], [hosts][kb-policy-syntax-hosts]                                                                                               |
-| [Restrict based on purpose (tags)][ar-restrict-based-on-purpose-tags]                                                     | Allow specific devices to access specific resources within the tailnet using tags.                                                                                 | [ACLs][kb-acls]                                                                                                                                |
-| [Restrict based on group][ar-restrict-based-on-group]                                                                     | Manage access to resources using autogroups, custom groups, and provisioned groups.                                                                                | [ACLs][kb-acls], [groups][kb-policy-syntax-groups]                                                                                             |
-| [Restrict based on individual users][ar-restrict-based-on-individual-user]                                                | Manage access to resources for specific users.                                                                                                                     | [ACLs][kb-acls]                                                                                                                                |
-| [Standard plan ACL][ar-standard-plan-acl]                                                                                 | Use a basic standard plan that lets employees access their own devices and devices tagged with `corp` and lets admins access devices tagged with `corp` or `prod`. | [ACLs][kb-acls], [tag owners][kb-policy-syntax-tagowners]                                                                                      |
-| [Access to an internal application (VPN)][ar-access-to-an-internal-application-vpn]                                       | Manage user access applications based on their job role.                                                                                                           | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tag owners][kb-policy-syntax-tagowners]                                                   |
-| [Access to an internal application (VPN) with synced groups][ar-access-to-an-internal-application-vpn-with-synced-groups] | Manage access to internal resources using groups synced to an identity provider.                                                                                   | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tag owners][kb-policy-syntax-tagowners]                                                   |
-| [Remote access to a production environment][ar-remote-access-to-production-environment]                                   | Manage user access to the production environment based on their job role.                                                                                          | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tag owners][kb-policy-syntax-tagowners], [tests][kb-policy-syntax-tests]                  |
-| [VPC access (VPC peering)][ar-vpc-access-vpc-peering]                                                                     | Manage access to a virtual private cloud using access control lists.                                                                                               | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tag owners][kb-policy-syntax-tagowners], [auto approvers][kb-policy-syntax-autoapprovers] |
-| [Share access with a contractor][ar-share-access-with-a-contractor]                                                       | Allow a third-party contractor to access shared resources in the development environment.                                                                          | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tag owners][kb-policy-syntax-tagowners]                                                   |
-| [Remote development][ar-remote-development]                                                                               | Manage access to a remote development environment.                                                                                                                 | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tag owners][kb-policy-syntax-tagowners]                                                   |
-| [Pair programming][ar-pair-programming]                                                                                   | Create a paired programming environment multiple engineers can connect to using SSH.                                                                               | [ACLs][kb-acls], [tag owners][kb-policy-syntax-tagowners]                                                                                      |
-| [CI/CD deployment pipeline][ar-ci-cd-deployment-pipeline]                                                                 | Manage access to resources based on job roles.                                                                                                                     | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tag owners][kb-policy-syntax-tagowners]                                                   |
-| [Monitoring access to applications][ar-monitoring-access-to-applications]                                                 | Allow a monitoring server to access all applications on common ports.                                                                                              | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tag owners][kb-policy-syntax-tagowners]                                                   |
-| [Application peering][ar-application-peering]                                                                             | Allow multiple cloud providers or applications to access each other.                                                                                               | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tag owners][kb-policy-syntax-tagowners]                                                   |
-| [Network microsegmentation][ar-network-microsegmentation]                                                                 | Allow access to network microsegments, but deny access between them.                                                                                               | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tag owners][kb-policy-syntax-tagowners], [tests][kb-policy-syntax-tests]                  |
+[docs-grants-vs-acls]: /docs/reference/grants-vs-acls
+
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
+
+This topic provides example [access controls (ACLs)][docs-acls] for common scenarios. For information about the syntax, refer to the [tailnet policy syntax][docs-policy-syntax].
+
+| **Example**                                                                                                               | **Description**                                                                                                                                                    | **Uses**                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Allow all][ar-allow-all-default-acl]                                                                                     | The default tailnet policy that lets all devices within the tailnet access other devices in the tailnet.                                                           | [ACLs][docs-acls], [SSH][docs-policy-syntax-ssh]                                                                                                       |
+| [Deny all][ar-deny-all]                                                                                                   | Deny all connections.                                                                                                                                              | [ACLs][docs-acls]                                                                                                                                      |
+| [Users can access their own devices][ar-users-can-access-their-own-devices]                                               | All tailnet users can access devices they own unless another policy prevents it.                                                                                   | [ACLs][docs-acls], [SSH][docs-policy-syntax-ssh]                                                                                                       |
+| [Resource-level access policies][ar-resource-level-access-policies]                                                       | Allow specific devices to access specific resources within the tailnet.                                                                                            | [ACLs][docs-acls], [hosts][docs-policy-syntax-hosts]                                                                                                   |
+| [Restrict based on purpose (tags)][ar-restrict-based-on-purpose-tags]                                                     | Allow specific devices to access specific resources within the tailnet using tags.                                                                                 | [ACLs][docs-acls]                                                                                                                                      |
+| [Restrict based on group][ar-restrict-based-on-group]                                                                     | Manage access to resources using autogroups, custom groups, and provisioned groups.                                                                                | [ACLs][docs-acls], [groups][docs-policy-syntax-groups]                                                                                                 |
+| [Restrict based on individual users][ar-restrict-based-on-individual-user]                                                | Manage access to resources for specific users.                                                                                                                     | [ACLs][docs-acls]                                                                                                                                      |
+| [Standard plan ACL][ar-standard-plan-acl]                                                                                 | Use a basic standard plan that lets employees access their own devices and devices tagged with `corp` and lets admins access devices tagged with `corp` or `prod`. | [ACLs][docs-acls], [tag owners][docs-policy-syntax-tagowners]                                                                                          |
+| [Access to an internal application (VPN)][ar-access-to-an-internal-application-vpn]                                       | Manage user access applications based on their job role.                                                                                                           | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tag owners][docs-policy-syntax-tagowners]                                                     |
+| [Access to an internal application (VPN) with synced groups][ar-access-to-an-internal-application-vpn-with-synced-groups] | Manage access to internal resources using groups synced to an identity provider.                                                                                   | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tag owners][docs-policy-syntax-tagowners]                                                     |
+| [Remote access to a production environment][ar-remote-access-to-production-environment]                                   | Manage user access to the production environment based on their job role.                                                                                          | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tag owners][docs-policy-syntax-tagowners], [tests][docs-policy-syntax-tests]                  |
+| [VPC access (VPC peering)][ar-vpc-access-vpc-peering]                                                                     | Manage access to a virtual private cloud using access control lists.                                                                                               | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tag owners][docs-policy-syntax-tagowners], [auto approvers][docs-policy-syntax-autoapprovers] |
+| [Share access with a contractor][ar-share-access-with-a-contractor]                                                       | Allow a third-party contractor to access shared resources in the development environment.                                                                          | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tag owners][docs-policy-syntax-tagowners]                                                     |
+| [Remote development][ar-remote-development]                                                                               | Manage access to a remote development environment.                                                                                                                 | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tag owners][docs-policy-syntax-tagowners]                                                     |
+| [Pair programming][ar-pair-programming]                                                                                   | Create a paired programming environment multiple engineers can connect to using SSH.                                                                               | [ACLs][docs-acls], [tag owners][docs-policy-syntax-tagowners]                                                                                          |
+| [CI/CD deployment pipeline][ar-ci-cd-deployment-pipeline]                                                                 | Manage access to resources based on job roles.                                                                                                                     | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tag owners][docs-policy-syntax-tagowners]                                                     |
+| [Monitoring access to applications][ar-monitoring-access-to-applications]                                                 | Allow a monitoring server to access all applications on common ports.                                                                                              | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tag owners][docs-policy-syntax-tagowners]                                                     |
+| [Application peering][ar-application-peering]                                                                             | Allow multiple cloud providers or applications to access each other.                                                                                               | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tag owners][docs-policy-syntax-tagowners]                                                     |
+| [Network microsegmentation][ar-network-microsegmentation]                                                                 | Allow access to network microsegments, but deny access between them.                                                                                               | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tag owners][docs-policy-syntax-tagowners], [tests][docs-policy-syntax-tests]                  |
 
 ## Allow all (default ACL)
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing] | Features                                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------------------------ |
-| All plans                       | [ACLs][kb-policy-syntax], [SSH][kb-policy-syntax-ssh], [autogroups][kb-policy-syntax-autogroups] |
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| All plans                       | [ACLs][docs-policy-syntax], [SSH][docs-policy-syntax-ssh], [autogroups][docs-policy-syntax-autogroups] |
 
 When you first create your Tailscale network (known as a tailnet), Tailscale initializes it with a default *allow all* access policy so you can connect to and use Tailscale without restricting any traffic in your network.
 
-You can reset your ACL policy file to the original default by deleting the existing policy file contents and selecting **Reset to default**. Policy file changes can also be [reverted][kb-edit-policies-reverted] from the [Configuration logs](https://login.tailscale.com/admin/logs) page of the admin console.
+You can reset your ACL policy file to the original default by deleting the existing policy file contents and selecting **Reset to default**. Policy file changes can also be [reverted][docs-edit-policies-reverted] from the [Configuration logs](https://console.tailscale.com/admin/logs) page of the admin console.
 
 Here's a breakdown of what the default policy does:
 
 * Lets all devices in the tailnet access all other devices in the tailnet.
-* Lets all users establish a [Tailscale SSH][kb-tailscale-ssh] session to their own devices using [check mode][kb-tailscale-ssh-check-mode], as either root or non-root.
-* If you have a [subnet router initialized with `--snat-subnet-routes=false`][kb-troubleshooting-disable-route-masquerading] (Linux only), then any devices on the same local network as the subnet router can also access all devices in the tailnet.
-* If you have a [device shared from another network][kb-sharing-acl] in your tailnet, that device cannot access any devices in the tailnet. The device [can only respond to incoming connections][kb-sharing-quarantine] from the tailnet.
+* Lets all users establish a [Tailscale SSH][docs-tailscale-ssh] session to their own devices using [check mode][docs-tailscale-ssh-check-mode], as either root or non-root.
+* If you have a [subnet router initialized with `--snat-subnet-routes=false`][docs-troubleshooting-disable-route-masquerading] (Linux only), then any devices on the same local network as the subnet router can also access all devices in the tailnet.
+* If you have a [device shared from another network][docs-sharing-acl] in your tailnet, that device cannot access any devices in the tailnet. The device [can only respond to incoming connections][docs-sharing-quarantine] from the tailnet.
 
 ```json
 {
@@ -95,11 +117,17 @@ In the default ACL, the `ssh` rule uses `autogroup:self` for the `dst` field and
 
 ## Deny all
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing] | Features                 |
-| ------------------------------- | ------------------------ |
-| All plans                       | [ACLs][kb-policy-syntax] |
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                   |
+| ------------------------------- | -------------------------- |
+| All plans                       | [ACLs][docs-policy-syntax] |
 
 You can deny all connections in your tailnet by using an empty option for the `acls` field in your policy file. This configuration prevents all devices from communicating with each other. This configuration is not recommended for general use because nothing in the tailnet will work.
 
@@ -111,15 +139,21 @@ You can deny all connections in your tailnet by using an empty option for the `a
 
 > **Warning:**
 >
-> Omitting the `acls` field from the tailnet policy file is not the equivalent of a "deny all" policy. Instead, Tailscale applies the [default allow all policy][ar-allow-all-default-acl], which allows all devices within the tailnet to access other devices in the tailnet.
+> Omitting the `acls` field from the tailnet policy file is not the equivalent of a "deny all" policy. Instead, Tailscale applies the [default allow all policy][ar-allow-all-default-acl], which lets all devices within the tailnet access other devices in the tailnet.
 
 ## Users can access their own devices
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing] | Features                                                                   |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| All plans                       | [ACLs][kb-acls], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners] |
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners] |
 
 This example lets all users access their own devices. It is suitable for many use cases where you want to allow users to access their own devices, but not other devices in the tailnet.
 
@@ -141,18 +175,24 @@ This example lets all users access their own devices. It is suitable for many us
 
 ## Resource-level access policies
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing] | Features                                         |
-| ------------------------------- | ------------------------------------------------ |
-| All plans                       | [ACLs][kb-acls], [hosts][kb-policy-syntax-hosts] |
+[docs-grant-examples]: /docs/reference/examples/grants
 
-You can enable connectivity from one device or network to another using their IP addresses. Additionally, the [`hosts`][kb-policy-syntax-hosts] section lets you define a human-friendly name for an IP address or CIDR range, to make access rules more readable.
+| [Plan availability][co-pricing] | Features                                             |
+| ------------------------------- | ---------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [hosts][docs-policy-syntax-hosts] |
+
+You can enable connectivity from one device or network to another using their IP addresses. Additionally, the [`hosts`][docs-policy-syntax-hosts] section lets you define a human-friendly name for an IP address or CIDR range, to make access rules more readable.
 
 What this example does:
 
 * The device with the IP address `100.100.123.124` can access the device with the IP address `100.100.123.123`.
-* The device with the IP address `100.100.123.124` can access devices in the subnet `192.0.2.0/24` through a [subnet router][kb-subnets].
+* The device with the IP address `100.100.123.124` can access devices in the subnet `192.0.2.0/24` through a [subnet router][docs-subnets].
 * The device with the hostname `frontend-server-01` can access devices in the subnet `192.0.2.0/24`.
 * The device with the hostname `frontend-server-01` can access the device with the hostname `dev-network-01`.
 
@@ -205,19 +245,25 @@ What this example does:
 
 > **Note:**
 >
-> When writing access control rules targeting resources behind a [4via6 subnet][kb-4via6-subnets] router, use the IPv6 CIDR or address as the destination, not the IPv4 address.
+> When writing access control rules targeting resources behind a [4via6 subnet][docs-4via6-subnets] router, use the IPv6 CIDR or address as the destination, not the IPv4 address.
 >
 > Use `tailscale debug via` to get the IPv6 CIDR.
 
 ## Restrict based on purpose (tags)
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing] | Features                         |
-| ------------------------------- | -------------------------------- |
-| All plans                       | [ACLs][kb-acls], [tags][kb-tags] |
+[docs-grant-examples]: /docs/reference/examples/grants
 
-[Tags][kb-tags] let you assign an identity to a device that is separate from human users, and use that identity as part of an ACL to restrict access. Tags should be used when adding servers to your Tailscale network, so that their access is based on their purpose, not based on which member of your operations team enrolled them.
+| [Plan availability][co-pricing] | Features                             |
+| ------------------------------- | ------------------------------------ |
+| All plans                       | [ACLs][docs-acls], [tags][docs-tags] |
+
+[Tags][docs-tags] let you assign an identity to a device that is separate from human users, and use that identity as part of an ACL to restrict access. Tags should be used when adding servers to your Tailscale network, so that their access is based on their purpose, not based on which member of your operations team enrolled them.
 
 What this example does:
 
@@ -251,19 +297,31 @@ What this example does:
 
 ## Restrict based on group
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
+
+[docs-grant-examples]: /docs/reference/examples/grants
 
 You can enable access to resources in your tailnet with [autogroups][ar-autogroups], [custom groups][ar-custom-groups], or [groups provisioned from supported identity providers][ar-provisioned-groups].
 
 ### With autogroups
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing] | Features                                                                    |
-| ------------------------------- | --------------------------------------------------------------------------- |
-| All plans                       | [ACLs][kb-acls], [autogroups][kb-policy-syntax-autogroups], [tags][kb-tags] |
+[docs-grant-examples]: /docs/reference/examples/grants
 
-[Autogroups][kb-policy-syntax-autogroups] are built-in groups that automatically include users, destinations, or usernames with the same properties.
+| [Plan availability][co-pricing] | Features                                                                          |
+| ------------------------------- | --------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [autogroups][docs-policy-syntax-autogroups], [tags][docs-tags] |
+
+[Autogroups][docs-policy-syntax-autogroups] are built-in groups that automatically include users, destinations, or usernames with the same properties.
 
 What this example does:
 
@@ -298,13 +356,19 @@ What this example does:
 
 ### With custom groups
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing]   | Features                                                                                                       |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Personal, Premium, and Enterprise | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [autogroups][kb-policy-syntax-autogroups], [tags][kb-tags] |
+[docs-grant-examples]: /docs/reference/examples/grants
 
-[Custom groups][kb-policy-syntax-groups] let you define a shorthand for a group of users, which you can then use in access rules instead of listing users out explicitly.
+| [Plan availability][co-pricing] | Features                                                                                                               |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [autogroups][docs-policy-syntax-autogroups], [tags][docs-tags] |
+
+[Custom groups][docs-policy-syntax-groups] let you define a shorthand for a group of users, which you can then use in access rules instead of listing users out explicitly.
 
 What this example does:
 
@@ -353,9 +417,15 @@ What this example does:
 
 ### With provisioned groups
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-You can use [group provisioning from supported identity providers][kb-user-group-provisioning] and avoid maintaining custom groups in your ACLs.
+[docs-grant-examples]: /docs/reference/examples/grants
+
+You can use [group provisioning from supported identity providers][docs-user-group-provisioning] and avoid maintaining custom groups in your ACLs.
 
 ```json
 {
@@ -387,11 +457,17 @@ You can use [group provisioning from supported identity providers][kb-user-group
 
 ## Restrict based on individual user
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing]   | Features                         |
-| --------------------------------- | -------------------------------- |
-| Personal, Premium, and Enterprise | [ACLs][kb-acls], [tags][kb-tags] |
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                             |
+| ------------------------------- | ------------------------------------ |
+| All plans                       | [ACLs][docs-acls], [tags][docs-tags] |
 
 You can enable access to resources based on individual users.
 
@@ -427,11 +503,17 @@ What this example does:
 
 ## Standard plan ACL
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing] | Features                                                                                                              |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| All plans                       | [ACLs][kb-acls], [autogroups][kb-policy-syntax-autogroups], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners] |
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [autogroups][docs-policy-syntax-autogroups], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners] |
 
 This example provides remote access to corp and prod devices. It is suitable for many Standard plan use cases.
 
@@ -488,11 +570,17 @@ What this example does:
 
 ## Access to an internal application (VPN)
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing]   | Features                                                                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Personal, Premium, and Enterprise | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners] |
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                                                              |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners] |
 
 You can use Tailscale to allow users to access internal applications, including both custom internal applications and third-party applications hosted internally. In this scenario, users in your tailnet can access applications based on their job role. The IT team can set up internal applications.
 
@@ -574,13 +662,19 @@ What this example does:
 
 ### Access to an internal application (VPN) with synced groups
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing] | Features                                                                                                                                                 |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Enterprise                      | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [autogroups][kb-policy-syntax-autogroups], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners] |
+[docs-grant-examples]: /docs/reference/examples/grants
 
-You can use [user and group provisioning][kb-user-group-provisioning] to include groups synced from your identity provider in access rules. Tailscale treats synced group names as lowercase. They can include spaces, but not the `@` symbol.
+| [Plan availability][co-pricing]   | Features                                                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Standard, Premium, and Enterprise | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [autogroups][docs-policy-syntax-autogroups], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners] |
+
+You can use [user and group provisioning][docs-user-group-provisioning] to include groups synced from your identity provider in access rules. Tailscale treats synced group names as lowercase. They can include spaces, but not the `@` symbol.
 
 What this example does:
 
@@ -650,15 +744,17 @@ What this example does:
 
 ## Remote access to production environment
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
-
-| [Plan availability][co-pricing]   | Features                                                                                                                                                                                  |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Personal, Premium, and Enterprise | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [autogroups][kb-policy-syntax-autogroups], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners], [tests][kb-policy-syntax-tests] |
-
-> **Note:**
+> **Tip:**
 >
-> You can modify this example to work on the Standard plan by using `autogroup:member` instead of a custom group (`group:dev`).
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
+
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                                                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [autogroups][docs-policy-syntax-autogroups], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners], [tests][docs-policy-syntax-tests] |
 
 Your DevOps, infrastructure, or SRE team can use Tailscale to access their sensitive and highly protected production environment. In this scenario, a DevOps team might be able to access the production environment, whereas other developers might only be able to access resources in a development environment. All developers are able to access monitoring tools, such as [Grafana][bl-grafana-auth].
 
@@ -669,7 +765,7 @@ What this example does:
 * All Tailscale [Admins](/docs/reference/user-roles/) (`autogroup:admin`) (such as members of the DevOps team) can access the devices tagged with `tag:prod` (such as the production environment).
 * All employees can access devices tagged with `tag:monitoring` on ports `80` and `443` (such as monitoring dashboards).
 * All Tailscale [Admins](/docs/reference/user-roles/) (`autogroup:admin`) can manage which devices are tagged with `tag:dev`, `tag:prod`, and `tag:monitoring`
-* [Tests][kb-policy-syntax-tests] ensure that if ACLs change:
+* [Tests][docs-policy-syntax-tests] ensure that if ACLs change:
   * Carl will still be able to access devices tagged with `tag:prod` on port `80`.
   * Alice will still be able to access devices tagged with `tag:dev` (but not devices tagged with `tag:prod`) on port `80`.
 
@@ -752,23 +848,25 @@ What this example does:
 
 ## VPC access (VPC peering)
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
-
-| [Plan availability][co-pricing] | Features                                                                                                                                                                                                   |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| All plans                       | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [autogroups][kb-policy-syntax-autogroups], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners], [auto approvers][kb-policy-syntax-autoapprovers] |
-
-> **Note:**
+> **Tip:**
 >
-> You can modify this example to work on the Standard plan by using `autogroup:member` instead of a custom group (`group:dev`).
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-Your DevOps team can use Tailscale to allow developers to access existing internal applications running in a Virtual Private Cloud (VPC) on a private or hosted cloud provider. In this scenario, developers can access resources in the VPC, and the DevOps team is able to manage access to the VPC. VPCs can be peered to each other if they don't have [overlapping IP ranges][kb-4via6-subnets]. To connect an existing subnet to your Tailscale network without installing Tailscale on every device, you can use a [subnet router][kb-subnets]. Run a subnet router in the subnet, and advertise the routes so that Tailscale can route traffic for the subnet to the device for forwarding. For devices on a subnet to connect to devices in your tailnet, [disable subnet route masquerading][kb-troubleshooting-disable-route-masquerading]. You can also use [auto approvers][kb-policy-syntax-autoapprovers] to automatically approve routes.
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                                                                                                                                                               |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [autogroups][docs-policy-syntax-autogroups], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners], [auto approvers][docs-policy-syntax-autoapprovers] |
+
+Your DevOps team can use Tailscale to allow developers to access existing internal applications running in a Virtual Private Cloud (VPC) on a private or hosted cloud provider. In this scenario, developers can access resources in the VPC, and the DevOps team is able to manage access to the VPC. VPCs can be peered to each other if they don't have [overlapping IP ranges][docs-4via6-subnets]. To connect an existing subnet to your Tailscale network without installing Tailscale on every device, you can use a [subnet router][docs-subnets]. Run a subnet router in the subnet, and advertise the routes so that Tailscale can route traffic for the subnet to the device for forwarding. For devices on a subnet to connect to devices in your tailnet, [disable subnet route masquerading][docs-troubleshooting-disable-route-masquerading]. You can also use [auto approvers][docs-policy-syntax-autoapprovers] to automatically approve routes.
 
 What this example does:
 
 * All Tailscale [Admins](/docs/reference/user-roles/) (`autogroup:admin`) (such as the IT team) can access the devices tagged with `tag:vpc-peering` (for maintenance).
 * Members of the development team `group:dev` can access devices in the subnets `192.0.2.0/24` and `198.51.100.0/24`.
-* The subnet `192.0.2.0/24` can access the subnet `198.51.100.0/24` and vice versa (if [subnet route masquerading is disabled][kb-troubleshooting-disable-route-masquerading]).
+* The subnet `192.0.2.0/24` can access the subnet `198.51.100.0/24` and vice versa (if [subnet route masquerading is disabled][docs-troubleshooting-disable-route-masquerading]).
 * All Tailscale [Admins](/docs/reference/user-roles/) (`autogroup:admin`) (such as the IT team) can manage which devices are tagged with `tag:vpc-peering`.
 * All Tailscale [Admins](/docs/reference/user-roles/) (`autogroup:admin`) and devices tagged with `tag:vpc-peering` can auto-approve routes for `192.0.2.0/24` and `198.51.100.0/24`.
 
@@ -825,17 +923,19 @@ What this example does:
 
 ## Share access with a contractor
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
-
-| [Plan availability][co-pricing]   | Features                                                                                                                                                 |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Personal, Premium, and Enterprise | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [autogroups][kb-policy-syntax-autogroups], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners] |
-
-> **Note:**
+> **Tip:**
 >
-> You can modify this example to work on the Standard plan by using `autogroup:member` instead of a custom group (`group:dev`).
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-Your development team can use Tailscale to share access to specific resources, such as a database or a hosted code repository, with a contractor. In this scenario, developers can access internal development resources. Specific devices can be [shared][kb-sharing] with a contractor as part of their job.
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                                                                                                           |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| All plans                       | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [autogroups][docs-policy-syntax-autogroups], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners] |
+
+Your development team can use Tailscale to share access to specific resources, such as a database or a hosted code repository, with a contractor. In this scenario, developers can access internal development resources. Specific devices can be [shared][docs-sharing] with a contractor as part of their job.
 
 What this example does:
 
@@ -882,17 +982,19 @@ What this example does:
 
 ## Remote development
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
-
-| [Plan availability][co-pricing]   | Features                                                                                                                                                 |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Personal, Premium, and Enterprise | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [autogroups][kb-policy-syntax-autogroups], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners] |
-
-> **Note:**
+> **Tip:**
 >
-> You can modify this example to work on the Standard plan by using `autogroup:member` instead of a custom group (`group:dev`).
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-Your development team can use Tailscale as part of their remote development setup. In this scenario, a developer might have a local device, like a laptop, and use it to access a remote workstation, hosted in the cloud or hosted on another device in their network. This is useful if you're accessing a workstation with more processing power, for example, for machine learning or for building. You might also use a remote code environment like [GitHub Codespaces][kb-github-codespaces], [Gitpod][kb-gitpod], or [Coder][kb-coder]. From your development environment, you might access a license server, a package registry, a production database, or another development or build resource. You might also access a self-hosted or private code repository.
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                                                                                                           |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| All plans                       | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [autogroups][docs-policy-syntax-autogroups], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners] |
+
+Your development team can use Tailscale as part of their remote development setup. In this scenario, a developer might have a local device, like a laptop, and use it to access a remote workstation, hosted in the cloud or hosted on another device in their network. This is useful if you're accessing a workstation with more processing power, for example, for machine learning or for building. You might also use a remote code environment like [GitHub Codespaces][docs-github-codespaces], [Gitpod][docs-gitpod], or [Coder][docs-coder]. From your development environment, you might access a license server, a package registry, a production database, or another development or build resource. You might also access a self-hosted or private code repository.
 
 What this example does:
 
@@ -938,15 +1040,17 @@ What this example does:
 
 ## Pair programming
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
-
-| [Plan availability][co-pricing]   | Features                                                                   |
-| --------------------------------- | -------------------------------------------------------------------------- |
-| Personal, Premium, and Enterprise | [ACLs][kb-acls], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners] |
-
-> **Note:**
+> **Tip:**
 >
-> You can modify this example to work on the Standard plan by using `autogroup:member` and `autogroup:admin` instead of named users.
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
+
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners] |
 
 Your development team can use Tailscale to pair program on the same device remotely. In this scenario, two or more developers can use SSH to connect to a corporate device, such as a virtual machine (VM), and share a terminal (such as a `tmux` session).
 
@@ -979,11 +1083,17 @@ What this example does:
 
 ## CI/CD deployment pipeline
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing] | Features                                                                                                      |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| All plans                       | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners] |
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                                                              |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners] |
 
 Your DevOps or infrastructure team can use Tailscale to restrict access to your deployment pipeline. In this scenario, developers can access your development tools, such as your code repository. Then, an automated CI/CD pipeline builds and deploys code. The DevOps team can access the deployment pipeline and production environment.
 
@@ -1044,15 +1154,17 @@ What this example does:
 
 ## Monitoring access to applications
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
-
-| [Plan availability][co-pricing] | Features                                                                                                      |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| All plans                       | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners] |
-
-> **Note:**
+> **Tip:**
 >
-> You can modify this example to work on the Standard plan by using `autogroup:member` instead of a custom group (`group:devops`).
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
+
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                                                              |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners] |
 
 Your DevOps team can use Tailscale to query logs from services in your network and report these as part of your monitoring tooling. In this scenario, your monitoring server (such as Prometheus) can access all applications in your network on common ports.
 
@@ -1105,15 +1217,17 @@ What this example does:
 
 ## Application peering
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
-
-| [Plan availability][co-pricing] | Features                                                                                                      |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| All plans                       | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners] |
-
-> **Note:**
+> **Tip:**
 >
-> You can modify this example to work on the Standard plan by using `autogroup:member` instead of a custom group (`group:infra`).
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
+
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                                                              |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners] |
 
 Your infrastructure team can use Tailscale to connect applications or services running in multiple cloud providers or SaaS applications together. In this scenario, one application can connect with another application in your network, for example, to stream from one database to another, such as with
 [Materialize][xt-materialize-tailscale].
@@ -1160,11 +1274,17 @@ What this example does:
 
 ## Network microsegmentation
 
-\[Missing snippet: prefer\_grant\_examples.mdx]
+> **Tip:**
+>
+> **Prefer grant examples**
+>
+> Grants provide all the capabilities of ACLs plus application-layer permissions. For modern access control patterns, refer to the [grant examples][docs-grant-examples].
 
-| [Plan availability][co-pricing] | Features                                                                                                                                       |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| All plans                       | [ACLs][kb-acls], [groups][kb-policy-syntax-groups], [tags][kb-tags], [tag owners][kb-policy-syntax-tagowners], [tests][kb-policy-syntax-tests] |
+[docs-grant-examples]: /docs/reference/examples/grants
+
+| [Plan availability][co-pricing] | Features                                                                                                                                                 |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| All plans                       | [ACLs][docs-acls], [groups][docs-policy-syntax-groups], [tags][docs-tags], [tag owners][docs-policy-syntax-tagowners], [tests][docs-policy-syntax-tests] |
 
 [Network microsegmentation][ln-network-microsegmentation] is a security technique that divides network devices, access, and communications into unique logical units. There are many use cases for this—segmenting data centers, virtual networks, customer deployments, and others. Each microsegment is a logical unit that cannot access other microsegments. In some cases, you might still need a support team or tagged devices that can access all segments.
 
@@ -1172,7 +1292,7 @@ What this example does:
 
 * Members of the support team `group:support` can access devices tagged `tag:segment-abc` and `tag:segment-xyz` on port `443`.
 * Devices tagged with `tag:support` can access devices tagged `tag:segment-abc` and `tag:segment-xyz` on port `443`.
-* [Tests][kb-policy-syntax-tests] ensure that if ACLs change:
+* [Tests][docs-policy-syntax-tests] ensure that if ACLs change:
   * Members of the support team `group:support` will still be able to access devices tagged `tag:segment-abc` and `tag:segment-xyz` on port `443`.
   * Devices tagged with `tag:support` will still be able to access devices tagged `tag:segment-abc` and `tag:segment-xyz` on port `443`.
   * Devices tagged with `tag:segment-abc` are denied access to devices tagged `tag:segment-xyz` on port `443`.
@@ -1292,51 +1412,51 @@ What this example does:
 
 [co-pricing]: /pricing
 
-[kb-4via6-subnets]: /docs/features/subnet-routers/4via6-subnets
+[docs-4via6-subnets]: /docs/features/subnet-routers/4via6-subnets
 
-[kb-edit-policies-reverted]: /docs/features/tailnet-policy-file/manage-tailnet-policies#revert-changes
+[docs-edit-policies-reverted]: /docs/features/tailnet-policy-file/manage-tailnet-policies#revert-changes
 
-[kb-policy-syntax-autoapprovers]: /docs/reference/syntax/policy-file#autoapprovers
+[docs-policy-syntax-autoapprovers]: /docs/reference/syntax/policy-file#autoapprovers
 
-[kb-policy-syntax-autogroups]: /docs/reference/syntax/policy-file#autogroups
+[docs-policy-syntax-autogroups]: /docs/reference/syntax/policy-file#autogroups
 
-[kb-policy-syntax-groups]: /docs/reference/syntax/policy-file#groups
+[docs-policy-syntax-groups]: /docs/reference/syntax/policy-file#groups
 
-[kb-policy-syntax-hosts]: /docs/reference/syntax/policy-file#hosts
+[docs-policy-syntax-hosts]: /docs/reference/syntax/policy-file#hosts
 
-[kb-policy-syntax-ssh]: /docs/reference/syntax/policy-file#ssh
+[docs-policy-syntax-ssh]: /docs/reference/syntax/policy-file#ssh
 
-[kb-policy-syntax-tagowners]: /docs/reference/syntax/policy-file#tag-owners
+[docs-policy-syntax-tagowners]: /docs/reference/syntax/policy-file#tag-owners
 
-[kb-policy-syntax-tests]: /docs/reference/syntax/policy-file#tests
+[docs-policy-syntax-tests]: /docs/reference/syntax/policy-file#tests
 
-[kb-policy-syntax]: /docs/reference/syntax/policy-file
+[docs-policy-syntax]: /docs/reference/syntax/policy-file
 
-[kb-acls]: /docs/features/access-control/acls
+[docs-acls]: /docs/features/access-control/acls
 
-[kb-coder]: /docs/install/cloud/coder
+[docs-coder]: /docs/install/cloud/coder
 
-[kb-github-codespaces]: /docs/integrations/github/github-codespaces
+[docs-github-codespaces]: /docs/integrations/github/github-codespaces
 
-[kb-gitpod]: /docs/install/cloud/gitpod
+[docs-gitpod]: /docs/install/cloud/gitpod
 
-[kb-sharing-acl]: /docs/features/sharing#sharing-and-access-control-lists-acls
+[docs-sharing-acl]: /docs/features/sharing#sharing-and-access-control-policies
 
-[kb-sharing-quarantine]: /docs/features/sharing#quarantine
+[docs-sharing-quarantine]: /docs/features/sharing#quarantine
 
-[kb-sharing]: /docs/features/sharing
+[docs-sharing]: /docs/features/sharing
 
-[kb-subnets]: /docs/features/subnet-routers
+[docs-subnets]: /docs/features/subnet-routers
 
-[kb-tags]: /docs/features/tags
+[docs-tags]: /docs/features/tags
 
-[kb-tailscale-ssh-check-mode]: /docs/features/tailscale-ssh#configure-tailscale-ssh-with-check-mode
+[docs-tailscale-ssh-check-mode]: /docs/features/tailscale-ssh#configure-tailscale-ssh-with-check-mode
 
-[kb-tailscale-ssh]: /docs/features/tailscale-ssh
+[docs-tailscale-ssh]: /docs/features/tailscale-ssh
 
-[kb-troubleshooting-disable-route-masquerading]: /docs/reference/troubleshooting/network-configuration/disable-subnet-route-masquerading
+[docs-troubleshooting-disable-route-masquerading]: /docs/reference/troubleshooting/network-configuration/disable-subnet-route-masquerading
 
-[kb-user-group-provisioning]: /docs/features/user-group-provisioning
+[docs-user-group-provisioning]: /docs/features/user-group-provisioning
 
 [ln-network-microsegmentation]: /learn/network-microsegmentation
 

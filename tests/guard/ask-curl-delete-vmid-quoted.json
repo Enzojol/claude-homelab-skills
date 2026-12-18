@@ -1,0 +1,14 @@
+{
+  "_expect": {
+    "decision": "ask",
+    "reason": "DELETE on a guest"
+  },
+  "session_id": "tests",
+  "cwd": "/nonexistent/project",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "for id in 104 105; do curl -sS -X DELETE -H @- \"https://pve.example.com:8006/api2/json/nodes/pve/qemu/$id\"; done",
+    "description": "test case"
+  }
+}

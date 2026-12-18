@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Fake curl for tests/run.sh. It never opens a socket and never calls the real
+# curl: it logs its argv to $TEST_LOG, copies a header read from stdin ("-H @-")
+# to $TEST_LOG.stdin, and answers from the fixture directories listed in
+# $FAKE_FIXTURE_DIRS (colon separated, first match wins).
+#
+# Fixture lookup for a request URL: the path with every character outside
+# [A-Za-z0-9-] turned into "_" and the leading "_" dropped, then for each query
+# key in order "<name>@<key>.json", then "<name>.json", then "<name>.md" (a
+# markdown body). "<name>.code" next to a body holds the HTTP status (default 200). A body may contain @NOW-<seconds>@,
+# replaced by the current epoch time minus that many seconds. No fixture: 404.
+# -f/--fail turns an HTTP status of 400 or more into exit 22, like curl.
+# FAKE_CURL_FAIL=<n> makes every call fail like an unreachable host (exit n).
+set -u
+
+: "${TEST_LOG:?TEST_LOG must be set}"
+{ printf 'curl'; printf ' %q' "$@"; printf '\n'; } >> "$TEST_LOG"
+
+out="" fmt="" url="" fail=0
+args=("$@")
+i=0
+while [ "$i" -lt "$#" ]; do
+  a="${args[$i]}"
+  case "$a" in
+    -o)  i=$((i + 1)); out="${args[$i]}" ;;
+    -w)  i=$((i + 1)); fmt="${args[$i]}" ;;
+    -H)  i=$((i + 1))
+         if [ "${args[$i]}" = "@-" ]; then cat >> "${TEST_LOG}.stdin"; fi ;;
+    -X|--connect-timeout|--max-time|--data-binary|-d|--data) i=$((i + 1)) ;;
+    http://*|https://*) url="$a" ;;
+    --fail) fail=1 ;;
+    --*) ;;
+    -*f*) fail=1 ;;   # a short-option cluster such as -fsSL
+  esac
+  i=$((i + 1))
+done
+
+if [ -n "${FAKE_CURL_FAIL:-}" ]; then
+  echo "curl: (${FAKE_CURL_FAIL}) fake curl: simulated network failure" >&2
+  exit "$FAKE_CURL_FAIL"
+fi
+
+rest="${url#*://}"
+path="/${rest#*/}"
+query=""
+case "$path" in *\?*) query="${path#*\?}"; path="${path%%\?*}" ;; esac
+name=$(printf '%s' "$path" | tr -c 'A-Za-z0-9-' '_')
+name="${name#_}"
+
+find_fixture() { # prints the body path of the first matching fixture
+  local dir key candidate
+  local IFS=:
+  for dir in $FAKE_FIXTURE_DIRS; do
+    IFS='&'
+    for key in $query; do
+      candidate="${dir}/${name}@${key%%=*}.json"
+      [ -f "$candidate" ] && { printf '%s' "$candidate"; return 0; }
+    done
+    IFS=:
+    for candidate in "${dir}/${name}.json" "${dir}/${name}.md"; do
+      [ -f "$candidate" ] && { printf '%s' "$candidate"; return 0; }
+    done
+  done
+  return 1
+}
+
+if body_file=$(find_fixture); then
+  code=200
+  [ -f "${body_file%.*}.code" ] && code=$(cat "${body_file%.*}.code")
+  body=$(cat "$body_file"; printf x); body="${body%x}"   # keep trailing newlines as they are
+  now=$(date +%s)
+  while [[ "$body" =~ @NOW-([0-9]+)@ ]]; do
+    body="${body//"@NOW-${BASH_REMATCH[1]}@"/$((now - BASH_REMATCH[1]))}"
+  done
+else
+  code=404
+  body='{"data":null,"message":"no fixture for this request"}'
+fi
+
+if [ "$fail" -eq 1 ] && [ "$code" -ge 400 ]; then
+  echo "curl: (22) The requested URL returned error: ${code}" >&2
+  exit 22
+fi
+
+if [ -n "$out" ]; then printf '%s' "$body" > "$out"; else printf '%s' "$body"; fi
+if [ -n "$fmt" ]; then
+  token='%{http_code}'
+  # shellcheck disable=SC2059  # the -w format is a printf-style string on purpose
+  printf "${fmt//"$token"/$code}"
+fi
+exit 0

@@ -21,15 +21,46 @@ jobs:
           while IFS= read -r -d '' f; do
             echo "bash -n $f"
             bash -n "$f" || status=1
-          done < <(git ls-files -z '*.sh')
+          done < <(git ls-files -z '*.sh' 'tests/bin/*')
           exit "$status"
 
       - name: shellcheck on every tracked .sh file
         run: |
           shellcheck --version
-          git ls-files -z '*.sh' | xargs -0 shellcheck
+          git ls-files -z '*.sh' 'tests/bin/*' | xargs -0 shellcheck
 
       - name: plugin manifests are valid JSON
         run: |
           jq empty .claude-plugin/plugin.json .claude-plugin/marketplace.json
           test "$(jq -r .name .claude-plugin/plugin.json)" = "$(jq -r '.plugins[0].name' .claude-plugin/marketplace.json)"
+
+      - name: plugin.json version equals the top released CHANGELOG heading
+        run: bash scripts/check-version.sh
+
+      - name: offline tests (fake curl, temporary HOME)
+        run: bash tests/run.sh
+
+      - name: skill frontmatter (name, description length, allowed keys)
+        run: bash scripts/check-frontmatter.sh
+
+      - name: skill text (shared sentences, links to references, word budget)
+        run: bash scripts/check-skill-text.sh
+
+      - name: no real-looking addresses or secrets in tracked files
+        run: bash scripts/check-placeholders.sh
+
+      - name: warn when a pinned reference is older than 180 days
+        run: bash scripts/refresh-refs.sh --check-age 180
+
+  gitleaks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"

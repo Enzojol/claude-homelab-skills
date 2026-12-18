@@ -1,0 +1,15 @@
+{
+  "_expect": {
+    "decision": "ask",
+    "reason": "the body is inline or on stdin"
+  },
+  "_setup": "validated",
+  "session_id": "tests",
+  "cwd": "@CWD@",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "curl -sS -X POST -H @- -H 'If-Match: \"abc123\"' -d '{\"acls\":[]}' https://api.tailscale.com/api/v2/tailnet/-/acl",
+    "description": "test case"
+  }
+}

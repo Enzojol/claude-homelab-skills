@@ -1,0 +1,1 @@
+{"_imitates":"Tailscale API v2 response shape (hand-written, not recorded from a tailnet)","message":"test(s) failed","data":[{"user":"admin@example.com","errors":["access denied by policy"],"warnings":[]}]}

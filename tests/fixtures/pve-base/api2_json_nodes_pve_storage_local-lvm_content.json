@@ -1,0 +1,1 @@
+{"_imitates":"PVE 9.x /api2/json response shape (hand-written, not recorded from a host)","data":[{"volid":"local-lvm:vm-100-disk-0","format":"raw","size":34359738368,"vmid":100},{"volid":"local-lvm:vm-101-disk-0","format":"raw","size":8589934592,"vmid":101}]}

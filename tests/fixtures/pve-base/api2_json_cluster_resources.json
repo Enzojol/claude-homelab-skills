@@ -1,0 +1,1 @@
+{"_imitates":"PVE 9.x /api2/json response shape (hand-written, not recorded from a host)","data":[{"id":"qemu/100","type":"qemu","vmid":100,"node":"pve","status":"running","name":"app-vm"},{"id":"lxc/101","type":"lxc","vmid":101,"node":"pve","status":"running","name":"web-ct"}]}

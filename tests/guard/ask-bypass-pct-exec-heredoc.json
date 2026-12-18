@@ -1,0 +1,14 @@
+{
+  "_expect": {
+    "decision": "ask",
+    "reason": "tailscale-ops (tailscale logout)"
+  },
+  "session_id": "tests",
+  "cwd": "/nonexistent/project",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "pct exec 101 -- bash <<'EOF'\ntailscale logout\nEOF",
+    "description": "test case"
+  }
+}

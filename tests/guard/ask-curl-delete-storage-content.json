@@ -1,0 +1,14 @@
+{
+  "_expect": {
+    "decision": "ask",
+    "reason": "DELETE on storage content through the Proxmox API"
+  },
+  "session_id": "tests",
+  "cwd": "/nonexistent/project",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "curl -sS -X DELETE -H @- https://pve.example.com:8006/api2/json/nodes/pve/storage/local/content/local:backup/vzdump-qemu-104-2026_12_01-03_00_00.vma.zst",
+    "description": "test case"
+  }
+}

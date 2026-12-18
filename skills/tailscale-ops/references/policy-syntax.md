@@ -1,11 +1,11 @@
 <!-- Source: https://tailscale.com/docs/reference/syntax/policy-file.md -->
-<!-- Retrieved: 2026-07-19 -->
+<!-- Retrieved: 2026-12-17 -->
 
 # Syntax reference for the tailnet policy file
 
 Last validated Apr 8, 2026
 
-You can write Tailscale [access control][kb-access-control] rules such as [ACLs][kb-acls] and [grants][kb-grants] in the tailnet policy file, which is expressed in [human JSON (HuJSON)][xt-gh-tailscale-hujson].
+You can write Tailscale [access control][docs-access-control] rules such as [ACLs][docs-acls] and [grants][docs-grants] in the tailnet policy file, which is expressed in [human JSON (HuJSON)][xt-gh-tailscale-hujson].
 
 The tailnet policy file has the following top-level sections:
 
@@ -24,7 +24,13 @@ The tailnet policy file has the following top-level sections:
 | [Tests][ar-tests]                  | `tests`         | Tests          | Write tests to make assertions about access policies (ACLs and network-level grants) that should not change.                                 |
 | [SSH test][ar-sshtests]            | `sshTests`      | Tests          | Write tests to make assertions about Tailscale SSH that should not change.                                                                   |
 
-\[Missing snippet: visual\_policy\_editor.mdx]
+> **Tip:**
+>
+> You can use the [visual policy editor][docs-visual-editor] to manage your tailnet policy file. Refer to the [visual editor reference][docs-visual-editor-reference] for guidance on using the visual editor.
+
+[docs-visual-editor]: /docs/features/visual-editor
+
+[docs-visual-editor-reference]: /docs/reference/visual-editor
 
 ## Grants
 
@@ -38,11 +44,21 @@ The grants system combines network layer and application layer capabilities into
 
 ## ACLs
 
-\[Missing snippet: acls\_legacy\_note.mdx]
+> **Warning:**
+>
+> Tailscale now secures access to resources using [grants][docs-grants], a next-generation access control policy syntax. Grants provide [all original ACL functionality plus additional capabilities][docs-grants-vs-acls].
+>
+> ACLs will continue to work **indefinitely**; Tailscale will not remove support for this first-generation syntax from the product. However, Tailscale recommends [migrating to grants][docs-grants-migration] and using grants for all new tailnet policy file configurations because ACLs will not receive any new features.
+
+[docs-grants]: /docs/features/access-control/grants
+
+[docs-grants-migration]: /docs/reference/migrate-acls-grants
+
+[docs-grants-vs-acls]: /docs/reference/grants-vs-acls
 
 The `acls` section lists access rules for your tailnet. Each rule grants access from a set of sources to a set of destinations.
 
-Access rules can use [groups][ar-groups] and [tags][kb-tags] to grant access to pre-defined sets of users and assign service role accounts to nodes. Together, groups and tags let you build powerful [role-based access control (RBAC)][bl-rbac-meant-to-be] policies.
+Access rules can use [groups][ar-groups] and [tags][docs-tags] to grant access to pre-defined sets of users and assign service role accounts to nodes. Together, groups and tags let you build powerful [role-based access control (RBAC)][bl-rbac-meant-to-be] policies.
 
 Tailscale automatically translates all ACLs to lower-level rules that allow traffic from a source IP address to a destination IP address and port.
 
@@ -69,19 +85,19 @@ Tailscale access rules deny access by default. As a result, the only possible `a
 
 The `src` field specifies a list of sources to which the rule applies. Each element in the list can be one of the following:
 
-| **Type**                         | **Example**                  | **Description**                                                                                                                                                                                                 |
-| -------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Any                              | `*`                          | All traffic originating from Tailscale devices in your tailnet, any approved subnets and `autogroup:shared`. It does not allow traffic originating from non-Tailscale devices (unless it is an approved route). |
-| User                             | `shreya@example.com`         | Includes all the provided user's devices.                                                                                                                                                                       |
-| [Group][ar-groups]               | `group:<group-name>`         | Includes all users in the provided group.                                                                                                                                                                       |
-| Tailscale IP                     | `100.100.123.123`            | Includes only the device that owns the provided Tailscale IP. IPv6 addresses must follow the format `[1:2:3::4]:80`.                                                                                            |
-| [Subnet][kb-subnets] CIDR Range  | `192.168.1.0/24`             | Includes any IP address within the provided subnet.                                                                                                                                                             |
-| [Host][ar-hosts]                 | `my-host`                    | Includes the Tailscale IP address or CIDR in the `hosts` section.                                                                                                                                               |
-| [Tag][kb-tags]                   | `tag:production`             | Includes all devices with the provided tag.                                                                                                                                                                     |
-| [Autogroup][ar-autogroups]       | `autogroup:<role\|property>` | Includes devices of users, destinations, or usernames with the same properties or roles.                                                                                                                        |
-| [Autogroup (all)][ar-autogroups] | `autogroup:danger-all`       | A special autogroup that selects all sources including those outside your tailnet.                                                                                                                              |
+| **Type**                          | **Example**                  | **Description**                                                                                                                                                                                                 |
+| --------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Any                               | `*`                          | All traffic originating from Tailscale devices in your tailnet, any approved subnets and `autogroup:shared`. It does not allow traffic originating from non-Tailscale devices (unless it is an approved route). |
+| User                              | `shreya@example.com`         | Includes all the provided user's devices.                                                                                                                                                                       |
+| [Group][ar-groups]                | `group:<group-name>`         | Includes all users in the provided group.                                                                                                                                                                       |
+| Tailscale IP                      | `100.100.123.123`            | Includes only the device that owns the provided Tailscale IP. IPv6 addresses must follow the format `[1:2:3::4]:80`.                                                                                            |
+| [Subnet][docs-subnets] CIDR Range | `192.168.1.0/24`             | Includes any IP address within the provided subnet.                                                                                                                                                             |
+| [Host][ar-hosts]                  | `my-host`                    | Includes the Tailscale IP address or CIDR in the `hosts` section.                                                                                                                                               |
+| [Tag][docs-tags]                  | `tag:production`             | Includes all devices with the provided tag.                                                                                                                                                                     |
+| [Autogroup][ar-autogroups]        | `autogroup:<role\|property>` | Includes devices of users, destinations, or usernames with the same properties or roles.                                                                                                                        |
+| [Autogroup (all)][ar-autogroups]  | `autogroup:danger-all`       | A special autogroup that selects all sources including those outside your tailnet.                                                                                                                              |
 
-You can optionally include the `srcPosture` field to further restrict `src` devices to the ones matching a set of [device posture conditions][kb-device-posture-device-posture-conditions].
+You can optionally include the `srcPosture` field to further restrict `src` devices to the ones matching a set of [device posture conditions][docs-device-posture-device-posture-conditions].
 
 ### `proto`
 
@@ -118,25 +134,25 @@ The `dst` field specifies a list of destinations to which the rule applies. Each
 
 The `host` can be any of the following types:
 
-| **Type**                                              | **Example**               | **Description**                                                                                                                                                                                                                                         |
-| ----------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Any                                                   | `*`                       | Includes any destination (no restrictions).                                                                                                                                                                                                             |
-| User                                                  | `shreya@example.com`      | Includes any device currently signed in as the provided user.                                                                                                                                                                                           |
-| [Group][ar-groups]                                    | `group:<group-name>`      | Includes all users in the provided group.                                                                                                                                                                                                               |
-| Tailscale IP address                                  | `100.100.123.123`         | Includes only the device that owns the provided Tailscale IP address.                                                                                                                                                                                   |
-| [Hosts][ar-hosts]                                     | `example-host-name`       | Includes the Tailscale IP address in the [`hosts` section][ar-hosts].                                                                                                                                                                                   |
-| [Subnet][kb-subnets] CIDR Range                       | `192.168.1.0/24`          | Includes any IP address within the given subnet.                                                                                                                                                                                                        |
-| [Tags][kb-tags]                                       | `tag:<tag-name>`          | Includes any device with the provided tag.                                                                                                                                                                                                              |
-| internet access through an [exit node][kb-exit-nodes] | `autogroup:internet`      | Includes devices with access to the internet through [exit nodes][kb-exit-nodes].                                                                                                                                                                       |
-| Own devices                                           | `autogroup:self`          | Select a user's devices. `autogroup:self` is a special autogroup selector that, when combined with a `src` selector of `autogroup:<role>`, `group:<name>`, or an individual user, lets you grant access to a user's own devices from their own devices. |
-| Tailnet devices                                       | `autogroup:member`        | Includes devices in the tailnet where the user is a direct member (not a shared user) of the tailnet.                                                                                                                                                   |
-| Admin devices                                         | `autogroup:admin`         | Includes devices where the user is an [Admin][kb-user-roles-admin].                                                                                                                                                                                     |
-| Network admin devices                                 | `autogroup:network-admin` | Includes devices where the user is a [Network admin][kb-user-roles-network-admin].                                                                                                                                                                      |
-| IT admin devices                                      | `autogroup:it-admin`      | Includes devices where the user is an [IT admin][kb-user-roles-it-admin].                                                                                                                                                                               |
-| Billing admin devices                                 | `autogroup:billing-admin` | Includes devices where the user is a [Billing admin][kb-user-roles-billing-admin].                                                                                                                                                                      |
-| Auditor devices                                       | `autogroup:auditor`       | Includes devices where the user is an [Auditor][kb-user-roles-auditor].                                                                                                                                                                                 |
-| Owner devices                                         | `autogroup:owner`         | Includes devices where the user is the tailnet [Owner][kb-user-roles-owner].                                                                                                                                                                            |
-| [IP sets][kb-ipsets]                                  | `ipset:<ip-set-name>`     | Includes all targets in the IP set.                                                                                                                                                                                                                     |
+| **Type**                                                | **Example**               | **Description**                                                                                                                                                                                                                                         |
+| ------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Any                                                     | `*`                       | Includes any destination (no restrictions).                                                                                                                                                                                                             |
+| User                                                    | `shreya@example.com`      | Includes any device currently signed in as the provided user.                                                                                                                                                                                           |
+| [Group][ar-groups]                                      | `group:<group-name>`      | Includes all users in the provided group.                                                                                                                                                                                                               |
+| Tailscale IP address                                    | `100.100.123.123`         | Includes only the device that owns the provided Tailscale IP address.                                                                                                                                                                                   |
+| [Hosts][ar-hosts]                                       | `example-host-name`       | Includes the Tailscale IP address in the [`hosts` section][ar-hosts].                                                                                                                                                                                   |
+| [Subnet][docs-subnets] CIDR Range                       | `192.168.1.0/24`          | Includes any IP address within the given subnet.                                                                                                                                                                                                        |
+| [Tags][docs-tags]                                       | `tag:<tag-name>`          | Includes any device with the provided tag.                                                                                                                                                                                                              |
+| internet access through an [exit node][docs-exit-nodes] | `autogroup:internet`      | Includes devices with access to the internet through [exit nodes][docs-exit-nodes].                                                                                                                                                                     |
+| Own devices                                             | `autogroup:self`          | Select a user's devices. `autogroup:self` is a special autogroup selector that, when combined with a `src` selector of `autogroup:<role>`, `group:<name>`, or an individual user, lets you grant access to a user's own devices from their own devices. |
+| Tailnet devices                                         | `autogroup:member`        | Includes devices in the tailnet where the user is a direct member (not a shared user) of the tailnet.                                                                                                                                                   |
+| Admin devices                                           | `autogroup:admin`         | Includes devices where the user is an [Admin][docs-user-roles-admin].                                                                                                                                                                                   |
+| Network admin devices                                   | `autogroup:network-admin` | Includes devices where the user is a [Network admin][docs-user-roles-network-admin].                                                                                                                                                                    |
+| IT admin devices                                        | `autogroup:it-admin`      | Includes devices where the user is an [IT admin][docs-user-roles-it-admin].                                                                                                                                                                             |
+| Billing admin devices                                   | `autogroup:billing-admin` | Includes devices where the user is a [Billing admin][docs-user-roles-billing-admin].                                                                                                                                                                    |
+| Auditor devices                                         | `autogroup:auditor`       | Includes devices where the user is an [Auditor][docs-user-roles-auditor].                                                                                                                                                                               |
+| Owner devices                                           | `autogroup:owner`         | Includes devices where the user is the tailnet [Owner][docs-user-roles-owner].                                                                                                                                                                          |
+| [IP sets][docs-ipsets]                                  | `ipset:<ip-set-name>`     | Includes all targets in the IP set.                                                                                                                                                                                                                     |
 
 The `ports` field can be any of the following types:
 
@@ -149,9 +165,9 @@ The `ports` field can be any of the following types:
 
 ### Subnet routers and exit nodes
 
-ACLs don't limit the discovery of routes. If a device is a [subnet router][kb-subnets], you can restrict access to it independently from the subnet. If a device is an [exit node][kb-exit-nodes], you can restrict access to it independently from its public IP address.
+ACLs don't limit the discovery of routes. If a device is a [subnet router][docs-subnets], you can restrict access to it independently from the subnet. If a device is an [exit node][docs-exit-nodes], you can restrict access to it independently from its public IP address.
 
-To restrict access to a subnet, ensure that no ACL grants access to those routes. You can enforce this with a test that fails if any rule accidentally grants access. The following example demonstrates a test that fails if `not-allowed@example.com` is allowed access to `198.51.100.7:22`.
+To restrict access to a subnet, make sure that no ACL grants access to those routes. You can enforce this with a test that fails if any rule accidentally grants access. The following example demonstrates a test that fails if `not-allowed@example.com` is allowed access to `198.51.100.7:22`.
 
 ```json
 "tests": [
@@ -163,7 +179,9 @@ To restrict access to a subnet, ensure that no ACL grants access to those routes
 ],
 ```
 
-Only devices with access to `autogroup:internet` can use exit nodes. All other devices (without access to `autogroup:internet`) cannot use exit nodes. You can enforce this with a test that fails if any rule accidentally grants access to a public address. The following example test fails if `not-allowed@example.com` can access `198.51.100.8:22`.
+A device can select an exit node when any access rule grants it access to a public IP address. The exit node forwards only the traffic that your access rules permit. Refer to [Grant access to use the exit node][docs-exit-nodes-grant-access] for details.
+
+To prevent a device from using exit nodes, make sure that no access rule grants it access to a public IP address. You can enforce this with a test that fails if any rule accidentally grants access to a public address. The following example test fails if `not-allowed@example.com` can access `198.51.100.8:22`.
 
 ```json
 "tests": [
@@ -179,7 +197,7 @@ You cannot restrict the use of specific exit nodes using ACLs. Refer to [issue #
 
 ### 4via6 requires IPv6 not IPv4
 
-When writing access control rules targeting resources behind a [4via6 subnet][kb-4via6-subnets] router, use the IPv6 CIDR or address as the destination, not the IPv4 address.
+When writing access control rules targeting resources behind a [4via6 subnet][docs-4via6-subnets] router, use the IPv6 CIDR or address as the destination, not the IPv4 address.
 
 Use `tailscale debug via` to get the IPv6 CIDR.
 
@@ -209,24 +227,24 @@ You can use groups to reference sets of users. Groups let you define role-based 
 
 > **Note:** Autogroups are available for [all plans](/pricing).
 
-An [autogroup][kb-targets-autogroups] is a special group that automatically includes users, destinations, or usernames with the same properties.
+An [autogroup][docs-targets-autogroups] is a special group that automatically includes users, destinations, or usernames with the same properties.
 
 | **Allowed**                                        | **Autogroup**             | **Description**                                                                                                                                                                              | **Availability by plan**                                               |
 | -------------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| As a `dst`                                         | `autogroup:internet`      | Use to allow access for any user through *any* [exit node][kb-exit-nodes] in your tailnet.                                                                                                   | Available on [all plans][co-pricing]                                   |
+| As a `dst`                                         | `autogroup:internet`      | Use to allow access for any user through *any* [exit node][docs-exit-nodes] in your tailnet.                                                                                                 | Available on [all plans][co-pricing]                                   |
 | As a `dst`                                         | `autogroup:self`          | Use to allow access for any user that is authenticated as the same user as the source. Does not apply to tags.                                                                               | Available on [all plans][co-pricing]                                   |
-| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:owner`         | Use to allow access for the tailnet [Owner][kb-user-roles-owner].                                                                                                                            | Available on [all plans][co-pricing]                                   |
-| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:admin`         | Use to allow access for any user who has the role of [Admin][kb-user-roles-admin].                                                                                                           | Available on [all plans][co-pricing]                                   |
+| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:owner`         | Use to allow access for the tailnet [Owner][docs-user-roles-owner].                                                                                                                          | Available on [all plans][co-pricing]                                   |
+| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:admin`         | Use to allow access for any user who has the role of [Admin][docs-user-roles-admin].                                                                                                         | Available on [all plans][co-pricing]                                   |
 | As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:member`        | Use to allow access for any user who is a direct member (including all invited users) of the tailnet. Does not include users from shared devices.                                            | Available on [all plans][co-pricing]                                   |
-| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:tagged`        | Use to allow access for any user who is a device that is [tagged][kb-tags].                                                                                                                  | Available on [all plans][co-pricing]                                   |
-| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:auditor`       | Use to allow access for any user who has the role of [Auditor][kb-user-roles-auditor].                                                                                                       | Available on [the Standard, Premium, and Enterprise plans][co-pricing] |
-| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:billing-admin` | Use to allow access for any user who has the role of [Billing admin][kb-user-roles-billing-admin].                                                                                           | Available on [the Standard, Premium, and Enterprise plans][co-pricing] |
-| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:it-admin`      | Use to allow access for any user who has the role of [IT admin][kb-user-roles-it-admin].                                                                                                     | Available on [the Standard, Premium, and Enterprise plans][co-pricing] |
-| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:network-admin` | Use to allow access for any user who has the role of [Network admin][kb-user-roles-network-admin].                                                                                           | Available on [the Standard, Premium, and Enterprise plans][co-pricing] |
-| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `user:*@<domain>`         | Use to allow access for any user whose login is in the specified domain and who is a direct member (including all invited users) of the tailnet. Does not include users from shared devices. | Available on [all plans][co-pricing]                                   |
-| As a `src`                                         | `autogroup:shared`        | Use to allow access for any user who accepted a [sharing][kb-sharing] invitation to your network. This lets you write rules without knowing the email addresses in advance.                  | Available on [all plans][co-pricing]                                   |
-| As an [SSH][ar-ssh] user                           | `autogroup:nonroot`       | Use to allow [Tailscale SSH][kb-tailscale-ssh] access to any user that is not `root`.                                                                                                        | Available on [all plans][co-pricing]                                   |
-| As an [SSH][ar-ssh] user                           | `localpart:*@<domain>`    | Use to allow [Tailscale SSH][kb-tailscale-ssh] access to the user whose name matches the [local-part][xt-rfc-2822-3.4.1] of the user's login.                                                | Available on [the Premium and Enterprise plans][co-pricing]            |
+| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:tagged`        | Use to allow access for any user who is a device that is [tagged][docs-tags].                                                                                                                | Available on [all plans][co-pricing]                                   |
+| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:auditor`       | Use to allow access for any user who has the role of [Auditor][docs-user-roles-auditor].                                                                                                     | Available on [the Standard, Premium, and Enterprise plans][co-pricing] |
+| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:billing-admin` | Use to allow access for any user who has the role of [Billing admin][docs-user-roles-billing-admin].                                                                                         | Available on [the Standard, Premium, and Enterprise plans][co-pricing] |
+| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:it-admin`      | Use to allow access for any user who has the role of [IT admin][docs-user-roles-it-admin].                                                                                                   | Available on [the Standard, Premium, and Enterprise plans][co-pricing] |
+| As a `src` or `dst`, `tagOwner`, or `autoApprover` | `autogroup:network-admin` | Use to allow access for any user who has the role of [Network admin][docs-user-roles-network-admin].                                                                                         | Available on [the Standard, Premium, and Enterprise plans][co-pricing] |
+| As a `src` or `dst`                                | `user:*@<domain>`         | Use to allow access for any user whose login belongs to the specified domain and who is a direct member of the tailnet, including invited users. Does not include users from shared devices. | Available on [all plans][co-pricing]                                   |
+| As a `src`                                         | `autogroup:shared`        | Use to allow access for any user who accepted a [sharing][docs-sharing] invitation to your network. This lets you write rules without knowing the email addresses in advance.                | Available on [all plans][co-pricing]                                   |
+| As an [SSH][ar-ssh] user                           | `autogroup:nonroot`       | Use to allow [Tailscale SSH][docs-tailscale-ssh] access to any user that is not `root`.                                                                                                      | Available on [all plans][co-pricing]                                   |
+| As an [SSH][ar-ssh] user                           | `localpart:*@<domain>`    | Use to allow [Tailscale SSH][docs-tailscale-ssh] access to the user whose name matches the [local-part][xt-rfc-2822-3.4.1] of the user's login.                                              | Available on [the Premium and Enterprise plans][co-pricing]            |
 
 > **Note:**
 >
@@ -236,7 +254,7 @@ An [autogroup][kb-targets-autogroups] is a special group that automatically incl
 >
 > The legacy autogroup `autogroup:members` will continue to work, but it's best practice to use `autogroup:member` instead. You cannot use both `autogroup:member` and `autogroup:members` in the same tailnet policy file.
 
-The following example [`ssh` rule][ar-tailscale-ssh] lets all users have Tailscale SSH access to devices they own (as non-root):
+The following example [`ssh` rule][ar-ssh] lets all users have Tailscale SSH access to devices they own (as non-root):
 
 ```json
 "ssh": [
@@ -254,14 +272,14 @@ In the default ACL, the `ssh` rule uses `autogroup:self` for the `dst` field and
 
 ### Domain based autogroups
 
-Some autogroups include a specific domain name. For example, `user:*@example.com` or `localpart:*@example.com`. These autogroups include users who are both members of the tailnet and whose login is in the autogroup domain. For example, if the tailnet `example.com` uses the autogroup `user:*@altostrat.com`, this group includes all members of the `example.com` tailnet who log in as a user at `@altostrat.com` (such as `laura@altostrat.com`).
+Some autogroups include a specific domain name. For example, `user:*@example.com` or `localpart:*@example.com`. These autogroups include users who are both members of the tailnet and whose login is in the autogroup domain. For example, if the tailnet `example.com` uses the autogroup `user:*@example.org`, this group includes all members of the `example.com` tailnet who log in as a user at `@example.org` (such as `laura@example.org`).
 
 The following restrictions apply to the domains used in autogroups:
 
 * The provided domain must not be a known shared domain (such as `gmail.com`).
 * If a tailnet uses domain aliases, you must explicitly specify the aliased domains in the ACL. For example, if `example.io` is aliased to `example.com` and you want to include users from both `example.com` and `example.io`, use both `user:*@example.com` and `user:*@example.io`.
 * Although the expressions use the wildcard `*`, it does not support arbitrary wildcards. For example, `user:b*b@example.com` will not match `bob@example.com`.
-* You cannot use domain based autogroups with [external invited users][kb-invite-any-user]. Domain based autogroups include only members of the tailnet whose emails match one of the tailnet's domains, either directly or through a domain alias.
+* You cannot use domain based autogroups with [external invited users][docs-invite-any-user]. Domain based autogroups include only members of the tailnet whose emails match one of the tailnet's domains, either directly or through a domain alias.
 
 ## Groups
 
@@ -288,13 +306,13 @@ The following example demonstrates creating an `engineering` group and a `sales`
 
 Every group name must start with the prefix `group:`. Each group member is specified by their full email address, as explained in the [users section][ar-reference-users] above. To avoid the risk of obfuscating group membership, groups cannot contain other groups.
 
-You can add or remove a user's group membership by editing the tailnet policy file, as shown in the example `groups` definition above, and directly from the [Users](https://login.tailscale.com/admin/users) page of the admin console.
+You can add or remove a user's group membership by editing the tailnet policy file, as shown in the example `groups` definition above, and directly from the [Users](https://console.tailscale.com/admin/users) page of the admin console.
 
 ### Edit a user's group membership from the Users page
 
 You must be an [Owner, Admin, or Network admin](/docs/reference/user-roles/) to edit a user's group membership from the **Users** page.
 
-1. Open the [Users](https://login.tailscale.com/admin/users) page in the admin console.
+1. Open the [Users](https://console.tailscale.com/admin/users) page in the admin console.
 2. Find the user by name.
 3. Select the  menu > **Edit group membership**.
 4. In the **Edit group membership** dialog:
@@ -304,7 +322,7 @@ You must be an [Owner, Admin, or Network admin](/docs/reference/user-roles/) to 
 
 ### Synced groups
 
-You can create groups in your identity provider and sync them with Tailscale's access control policies with [user and group provisioning][kb-user-group-provisioning-sync-groups].
+You can create groups in your identity provider and sync them with Tailscale's access control policies with [user and group provisioning][docs-user-group-provisioning-sync-groups].
 
 You can use the same human-readable group names in your identity provider to refer to groups in your tailnet policy file. The following example shows an access rule that manages access for the `security-team` group.
 
@@ -336,11 +354,19 @@ You can define access rules for sets of devices using tags or hosts. Tags let yo
 
 > **Note:** Tags are available for [all plans](/pricing).
 
-The `tags` section of the tailnet policy file lets you create [tags][kb-tags] that group non-human devices. You can then use the tags to select these devices in an ACL.
+The `tags` section of the tailnet policy file lets you create [tags][docs-tags] that group non-human devices. You can then use the tags to select these devices in an ACL.
+
+Every tag name must start with the prefix `tag:`.
+
+The part of the name after `tag:` must follow these rules:
+
+* It must start with a letter.
+* It can contain only ASCII letters (`a`–`z`, `A`–`Z`), numbers (`0`–`9`), and dashes (`-`).
+* Other characters, such as periods (`.`), underscores (`_`), and slashes (`/`), aren't allowed.
 
 > **Note:**
 >
-> You must [define the tag][kb-tags-defining-a-tag] in the [`tagOwners`][ar-tag-owners] section of the tailnet policy file before using it in an ACL. To tag a device, [authenticate as the tag on the device][kb-tags-tag-a-device].
+> You must [define the tag][docs-tags-defining-a-tag] in the [`tagOwners`][ar-tag-owners] section of the tailnet policy file before using it in an ACL. To tag a device, [authenticate as the tag on the device][docs-tags-tag-a-device].
 
 ### Hosts
 
@@ -365,7 +391,86 @@ The following example shows two host definitions: one for a single IP address an
 
 > **Note:** Postures are available for [all plans](/pricing).
 
-The `postures` section lets you define a set of [device posture management][kb-device-posture] rules that a device must meet as part of a specific access rule.
+The `postures` section lets you define a set of [device posture management][docs-device-posture] rules that a device must meet as part of a specific access rule.
+
+Each posture must start with the prefix `posture:` followed by a name, and is defined by a set of posture attributes and their allowed values.
+
+> **Note:**
+>
+> Individual postures can be defined in two ways: object syntax (recommended) and array syntax (legacy).
+>
+> The array-based syntax (a posture name mapped to a set of posture attribute rules) will continue to work and be supported indefinitely, **but it will not receive new features**.
+>
+> New features, including [monitoring and alerts for failing postures][docs-device-posture-monitoring], are only available in the object-based syntax, and we recommend new and existing postures adopt it.
+>
+> A single tailnet policy file may use both syntaxes within the same "postures" block for different postures.
+
+### Recommended syntax for postures
+
+The object-based syntax is recommended for device postures.
+
+In the object-based syntax, each posture is a JSON object with an `assertions` array and an optional `onFailure` block.
+
+The following example shows how to use `postures` to select macOS devices running `node` version 1.40 or later.
+Devices that are failing this posture will show a warning on their Tailscale client icon, and the warning message will be visible when users open the Tailscale app.
+
+```json
+"postures": {
+  "posture:latestMac": {
+    "assertions": [
+      "node:os IN ['macos']",
+      "node:tsReleaseTrack == 'stable'",
+      "node:tsVersion >= '1.40'",
+    ],
+    "onFailure": {
+      "showAlerts": ["warn-in-client"],
+      "endUserMessage": "You need to update your Mac. Contact IT helpdesk for detailed instructions."
+    },
+  }
+},
+```
+
+The following example defines a simpler object-based posture with assertions only, which does not alert devices when they are failing the posture:
+
+```json
+"postures": {
+  "posture:upToDateMac": {
+    "assertions": [
+      "node:os IN ['macos']",
+      "node:tsReleaseTrack == 'stable'",
+      "node:tsVersion >= '1.40'",
+    ],
+  },
+},
+```
+
+#### `assertions`
+
+A list of posture conditions that the device must satisfy. Refer to [Device postures and attributes][docs-device-posture-device-posture-attributes] for a detailed explanation of the supported syntax.
+
+#### `onFailure`
+
+An optional block that defines how tailnet admins and users are notified when a device does not satisfy the posture's assertions. If omitted, the tailnet admin and user will not receive any alerts when a device is failing posture.
+
+Refer to [device posture monitoring and alerts][docs-device-posture-monitoring] for more information about this feature.
+
+The `onFailure` block supports the following fields:
+
+##### `showAlerts`
+
+A list of alert channels used to surface the failure to the user. For example, `warn-in-client` shows a warning banner in the Tailscale client.
+
+##### `endUserMessage`
+
+A message shown to the user whose device failed the posture check. Use it to give the user actionable instructions, for example how to update their device or who to contact for help.
+
+### Legacy array-based syntax
+
+> **Warning:**
+>
+> Postures written in the legacy array-based syntax will continue to work and be supported indefinitely, but will not receive new features.
+>
+> New features, including [monitoring and alerts for failing postures][docs-device-posture-monitoring], are only available in the [object-based syntax][ar-object-syntax], and we recommend new and existing postures adopt it.
 
 The following example shows how to use `postures` to select macOS devices running `node` version 1.40 or later.
 
@@ -379,9 +484,7 @@ The following example shows how to use `postures` to select macOS devices runnin
 },
 ```
 
-Each posture must start with the prefix `posture:` followed by a name, a set of [posture attributes][kb-device-posture-device-posture-attributes], and their allowed values, given as a list of strings.
-
-Refer to [device posture management][kb-device-posture] for more information.
+Each posture must start with the prefix posture: followed by a name, a set of posture attributes, and their allowed values, given as a list of strings.
 
 ## Tag owners
 
@@ -410,7 +513,7 @@ The following example shows a `tagOwners` definition that:
 }
 ```
 
-Every tag name must start with the prefix `tag:`. A tag owner can be a user's full login email address (as defined in the [users section][ar-reference-users] above), a [group name][ar-groups], an [autogroup][ar-autogroups], or another tag.
+A tag owner can be a user's full login email address (as defined in the [users section][ar-reference-users] above), a [group name][ar-groups], an [autogroup][ar-autogroups], or another tag.
 
 A shorthand notation, `[]`, is available for `autogroup:admin`. That is, the following are equivalent:
 
@@ -430,10 +533,11 @@ The autogroups `autogroup:admin` and `autogroup:network-admin` can assign all ta
 
 > **Note:** Auto approvers are available for [all plans](/pricing).
 
-The `autoApprovers` section of the tailnet policy file defines the list of users who can perform specific actions without further approval from the admin console. Some actions in Tailscale require double opt-in: an [Admin](/docs/reference/user-roles/) must enable them on the device running Tailscale and in the Tailscale admin console. These actions include:
+The `autoApprovers` section of the tailnet policy file defines the list of users who can do specific actions without further approval from the admin console. Some actions in Tailscale require double opt-in: an [Admin](/docs/reference/user-roles/) must enable them on the device running Tailscale and in the Tailscale admin console. These actions include:
 
-* [Advertising a specified set of routes][kb-subnets-subnet-router] as a subnet router.
-* [Advertising an exit node][kb-exit-nodes-advertise-exit-node].
+* [Advertising a specified set of routes][docs-subnets-subnet-router] as a subnet router.
+* [Advertising an exit node][docs-exit-nodes-advertise-exit-node].
+* [Advertising a hosted Tailscale Service][docs-tailscale-services].
 
 For routes, this also permits the auto approvers to advertise a subnet of the specified routes.
 
@@ -442,7 +546,7 @@ Tailscale stops advertising a route if one of the following occurs:
 * The device is re-authenticated by a different user (who cannot advertise the route or exit node).
 * The user who advertised the route is suspended or deleted.
 
-To avoid a scenario where Tailscale stops advertising a route, consider using a [tag][kb-tags] as an auto approver.
+To avoid a scenario where Tailscale stops advertising a route, consider using a [tag][docs-tags] as an auto approver.
 
 The following example shows an `autoApprovers` definition that automatically approves the `192.0.2.0/24` routes for `alice@example.com`, members of the `engineering` group, and devices tagged with `foo`. It also automatically approves an exit node advertisement for devices tagged with `bar`.
 
@@ -465,7 +569,7 @@ The auto approver of a route or exit node can be a user's full login email addre
 
 > **Note:** Tailscale SSH tailnet policies are available for [all plans](/pricing).
 
-The `ssh` section of the tailnet policy file defines lists of users and devices that can use [Tailscale SSH][kb-tailscale-ssh] (and the SSH users). To allow a connection, the tailnet policy file must contain rules permitting both network access and SSH access:
+The `ssh` section of the tailnet policy file defines lists of users and devices that can use [Tailscale SSH][docs-tailscale-ssh] (and the SSH users). To allow a connection, the tailnet policy file must contain rules permitting both network access and SSH access:
 
 1. An access rule to allow connections from the source to the destination on port 22.
 2. An SSH access rule to allow connections from the source to the destination and the given SSH users. Tailscale SSH uses this to distribute keys to authenticating SSH connections.
@@ -486,7 +590,7 @@ The following example shows an `ssh` definition that requires a list of sources,
 
 ### `action`
 
-Specifies whether to accept the connection or to perform additional checks on it.
+Specifies whether to accept the connection or to require additional checks on it.
 
 * `accept` accepts connections from users already authenticated in the tailnet.
 * `check` requires users to periodically reauthenticate according to the `checkPeriod`.
@@ -499,7 +603,7 @@ It's impossible to guarantee the ownership of an IP address or hostname when you
 
 > **Note:**
 >
-> Granting access to `autogroup:member` also grants access to [external invited users][kb-invite-any-user] if the destination device is [shared][kb-sharing] with them, even if they have no devices in your tailnet.
+> Granting access to `autogroup:member` also grants access to [external invited users][docs-invite-any-user] if the destination device is [shared][docs-sharing] with them, even if they have no devices in your tailnet.
 
 ### `dst`
 
@@ -560,14 +664,14 @@ For example, if you have an access rule allowing the user `alice@example.com` to
 
 > **Note:**
 >
-> Tailnets that have not modified their tailnet policy file have a [default SSH policy][kb-tailscale-ssh-ssh-access-rules] allowing users to access devices they own using check mode.
+> Tailnets that have not modified their tailnet policy file have a [default SSH policy][docs-tailscale-ssh-ssh-access-rules] allowing users to access devices they own using check mode.
 
 The only types of connections that are allowed are:
 
 * From a user to their own devices (as any user, including `root`).
-* From a user to a [tagged][kb-tags] device (as any user, including `root`).
-* From a tagged device to another tagged device (for any tags). An SSH access rule from a tagged device cannot be in [check mode][kb-tailscale-ssh-check-mode].
-* From a user to a tagged device that has been [shared][kb-sharing] with them, as long as the destination host has Tailscale configured with SSH and the destination's ACL lets the user connect over SSH.
+* From a user to a [tagged][docs-tags] device (as any user, including `root`).
+* From a tagged device to another tagged device (for any tags). An SSH access rule from a tagged device cannot be in [check mode][docs-tailscale-ssh-check-mode].
+* From a user to a tagged device that has been [shared][docs-sharing] with them, as long as the destination host has Tailscale configured with SSH and the destination's ACL lets the user connect over SSH.
 
 That is, the broadest policy allowed would be:
 
@@ -654,7 +758,7 @@ To allow `group:sre` to access devices in the production environment tagged `tag
 }
 ```
 
-To allow Alice to access devices in the development environment tagged `tag:dev` that have been [shared][kb-sharing] with them:
+To allow Alice to access devices in the development environment tagged `tag:dev` that have been [shared][docs-sharing] with them:
 
 ```json
 {
@@ -697,9 +801,13 @@ To allow any tailnet member in the login domain `example.com` to access devices 
 
 The `nodeAttrs` section of the tailnet policy file defines additional attributes that apply to specific devices in your tailnet.
 
-\[Missing snippet: node\_attrs\_vs\_app\_caps\_note.mdx]
+> **Note:**
+>
+> Node attributes and grant app capabilities can both attach capabilities to devices, and the same `app` map appears in each. To decide where a capability belongs (on the device or on a connection), refer to [Node attributes vs. grant app capabilities][docs-node-attrs-vs-app-caps].
 
-One way you could use node attributes would be to set different [NextDNS configurations][kb-nextdns] for different devices in your tailnet. The following example shows a `nodeAttrs` definition that targets `my-kid@my-home.com` and `tag:server` with the attributes `nextdns:abc123` and `nextdns:no-device-info`.
+[docs-node-attrs-vs-app-caps]: /docs/reference/node-attributes-vs-app-capabilities
+
+One way you could use node attributes would be to set different [NextDNS configurations][docs-nextdns] for different devices in your tailnet. The following example shows a `nodeAttrs` definition that targets `my-kid@my-home.com` and `tag:server` with the attributes `nextdns:abc123` and `nextdns:no-device-info`.
 
 ```json
 "nodeAttrs": [
@@ -726,7 +834,7 @@ For example:
 * The attribute `nextdns:abc123` specifics the NextDNS configuration ID `abc123`. If this is used, the attribute overrides the global NextDNS configuration.
 * The attribute `nextdns:no-device-info` disables sending device metadata to NextDNS.
 
-The following example lets members of the tailnet use [Tailscale Funnel][kb-funnel] on their nodes:
+The following example lets members of the tailnet use [Tailscale Funnel][docs-funnel] on their nodes:
 
 ```json
 "nodeAttrs": [
@@ -774,7 +882,7 @@ The specific application defines the names of capabilities in the format `<domai
 
 The value associated with each capability is an array of JSON objects, each containing capability-specific configuration options.
 
-Refer to the [How app connectors work][kb-app-connectors] and [Best practices for using app connectors][kb-app-connectors-best-practices] topics.
+Refer to the [How app connectors work][docs-app-connectors] and [Best practices for using app connectors][docs-app-connectors-best-practices] topics.
 
 ## Tests
 
@@ -782,7 +890,7 @@ Refer to the [How app connectors work][kb-app-connectors] and [Best practices fo
 
 The `tests` section lets you write assertions about your access control policies (grants and ACLs) that run as checks each time the tailnet policy file changes. If an assertion fails, Tailscale rejects the updated tailnet policy file with an error. The error message indicates the failing tests.
 
-Tests let you ensure you don't accidentally revoke important permissions or expose a critical system.
+Tests let you make sure you don't accidentally revoke important permissions or expose a critical system.
 
 A `tests` definition looks like this:
 
@@ -802,11 +910,11 @@ A `tests` definition looks like this:
 
 ### `src`
 
-Specifies the user identity to test, which can be a [user's email address][ar-reference-users], a [group][ar-groups], a [tag][kb-tags], or a [host][ar-hosts] that maps to an IP address. The test case runs from the perspective of a device authenticated with the provided identity.
+Specifies the user identity to test, which can be a [user's email address][ar-reference-users], a [group][ar-groups], a [tag][docs-tags], or a [host][ar-hosts] that maps to an IP address. The test case runs from the perspective of a device authenticated with the provided identity.
 
 ### `srcPostureAttrs`
 
-Specifies the [device posture attributes][kb-device-posture] (as key-value pairs) to use when evaluating posture conditions in access rules. You only need to use this field if the access rules contain [device posture conditions][kb-device-posture-device-posture-conditions].
+Specifies the [device posture attributes][docs-device-posture] (as key-value pairs) to use when evaluating posture conditions in access rules. You only need to use this field if the access rules contain [device posture conditions][docs-device-posture-device-posture-conditions].
 
 ### `proto`
 
@@ -828,14 +936,14 @@ When testing Internet Control Message Protocol (ICMP) access, set `"proto": "icm
 
 Specifies destinations to accept or deny. Each destination in the list is of the form `host:port` where `port` is a single numeric port and `host` is one of the following:
 
-| **Type**                         | **Example**                  | **Description**                                                                                                    |
-| -------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Tailscale IP                     | `100.100.123.123`            | Includes the device with the provided Tailscale IP address. IPv6 addresses must follow the format `[1:2:3::4]:80`. |
-| [Host][ar-hosts]                 | `my-host`                    | Includes the Tailscale IP address in the `hosts` section.                                                          |
-| User                             | `shreya@example.com`         | Includes the Tailscale IP addresses of devices signed in as the provided user.                                     |
-| [Group][ar-groups]               | `group:security@example.com` | Includes the Tailscale IP addresses of devices signed in as a representative member of the provided group.         |
-| [Tag][kb-tags]                   | `tag:production`             | Includes the Tailscale IP addresses of devices tagged with the provided tag.                                       |
-| [Service][kb-tailscale-services] | `svc:my-service`             | Includes the Tailscale Virtual IP addresses associated with the provided Service.                                  |
+| **Type**                           | **Example**                  | **Description**                                                                                                    |
+| ---------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Tailscale IP                       | `100.100.123.123`            | Includes the device with the provided Tailscale IP address. IPv6 addresses must follow the format `[1:2:3::4]:80`. |
+| [Host][ar-hosts]                   | `my-host`                    | Includes the Tailscale IP address in the `hosts` section.                                                          |
+| User                               | `shreya@example.com`         | Includes the Tailscale IP addresses of devices signed in as the provided user.                                     |
+| [Group][ar-groups]                 | `group:security@example.com` | Includes the Tailscale IP addresses of devices signed in as a representative member of the provided group.         |
+| [Tag][docs-tags]                   | `tag:production`             | Includes the Tailscale IP addresses of devices tagged with the provided tag.                                       |
+| [Service][docs-tailscale-services] | `svc:my-service`             | Includes the Tailscale Virtual IP addresses associated with the provided Service.                                  |
 
 > **Warning:**
 >
@@ -851,11 +959,11 @@ Sources in `src` and destinations in `accept` and `deny` must refer to specific 
 
 > **Note:** SSH tests are available for [all plans](/pricing).
 
-The `sshTests` section lets you write assertions about your [Tailscale SSH][kb-tailscale-ssh] access rules. SSH tests function similarly to ACL [tests][ar-tests].
+The `sshTests` section lets you write assertions about your [Tailscale SSH][docs-tailscale-ssh] access rules. SSH tests function similarly to ACL [tests][ar-tests].
 
 SSH tests run when the tailnet policy file changes. If an assertion fails, Tailscale rejects the updated tailnet policy file with an error detailing the failing tests.
 
-The following example shows a `sshTests` definition that performs the following tests on connections from `dave@example.com` to `example-host-1`:
+The following example shows a `sshTests` definition that tests connections from `dave@example.com` to `example-host-1`:
 
 * If the user is `dave`, it accepts the connection.
 * If the user is `admin`, it checks the connection.
@@ -878,15 +986,15 @@ The following example shows a `sshTests` definition that performs the following 
 
 ### `src`
 
-Specifies the user identity that's attempting to connect as SSH, which can be a [user's email address][ar-reference-users], a [group][ar-groups], a [tag][kb-tags], or a [host][ar-hosts] that maps to an IP address. The test case runs from the perspective of a device authenticated with the provided identity.
+Specifies the user identity that's attempting to connect as SSH, which can be a [user's email address][ar-reference-users], a [group][ar-groups], a [tag][docs-tags], or a [host][ar-hosts] that maps to an IP address. The test case runs from the perspective of a device authenticated with the provided identity.
 
 ### `srcPostureAttrs`
 
-Specifies the [device posture attributes][kb-device-posture] (as key-value pairs) to use when evaluating posture conditions in access rules. You only need to use this field if the access rules contain [device posture conditions][kb-device-posture-device-posture-conditions].
+Specifies the [device posture attributes][docs-device-posture] (as key-value pairs) to use when evaluating posture conditions in access rules. You only need to use this field if the access rules contain [device posture conditions][docs-device-posture-device-posture-conditions].
 
 ### `dst`
 
-Specifies one or more destinations to which the `src` user is connecting, which can be a [user's email address][ar-reference-users], a [group][ar-groups], a [tag][kb-tags], or a [host][ar-hosts] that maps to an IP address.
+Specifies one or more destinations to which the `src` user is connecting, which can be a [user's email address][ar-reference-users], a [group][ar-groups], a [tag][docs-tags], or a [host][ar-hosts] that maps to an IP address.
 
 ### `accept`
 
@@ -904,7 +1012,7 @@ Specifies zero, one, or more usernames to disallow on the `dst` host (under any 
 
 An IP set is a way to manage groups of IP addresses. It can encapsulate a collection of IP addresses, CIDRs, hosts, autogroups, and other IP sets. The primary benefit of IP sets is that they let you group multiple network parts into a single collection, enabling you to apply access control policies to the collection rather than the individual IP addresses, hosts, or subnets.
 
-Refer to the [IP sets documentation][kb-ipsets].
+Refer to the [IP sets documentation][docs-ipsets].
 
 ## Network policy options
 
@@ -914,13 +1022,13 @@ In addition to access rules, the tailnet policy file includes a few network-wide
 
 ### `derpMap`
 
-The `derpMap` section lets you add [custom DERP servers][kb-custom-derp-servers] to your network, which your devices will use as needed to relay traffic. You can also use this section to disable using Tailscale-provided DERP servers. For example, you might want to disable tailnet-provided DERP servers to meet corporate compliance requirements. Refer to [running custom DERP servers][kb-custom-derp-servers] for more information.
+The `derpMap` section lets you add [custom DERP servers][docs-custom-derp-servers] to your network, which your devices will use as needed to relay traffic. You can also use this section to disable using Tailscale-provided DERP servers. For example, you might want to disable tailnet-provided DERP servers to meet corporate compliance requirements. Refer to [running custom DERP servers][docs-custom-derp-servers] for more information.
 
 ### `disableIPv4`
 
 > **Note:**
 >
-> Instead of the `disableIPv4` field, it is recommended to use the `disable-ipv4` node attribute as described in [CGNAT conflicts][kb-troubleshooting-cgnat-conflicts].
+> Instead of the `disableIPv4` field, it is recommended to use the `disable-ipv4` node attribute as described in [CGNAT conflicts][docs-troubleshooting-cgnat-conflicts].
 
 The `disableIPv4` field (if set to `true`) stops assigning Tailscale IPv4 addresses to your devices. When IPv4 is disabled, all devices in your network receive exclusively IPv6 Tailscale addresses. Devices that do not support IPv6 (for example, systems that have IPv6 disabled in the operating system) will be unreachable. This option is intended for users with a pre-existing conflicting use of the `100.64.0.0/10` carrier-grade NAT address range.
 
@@ -945,9 +1053,9 @@ The possible values for `OneCGNATRoute` are:
 
 > **Warning:**
 >
-> You should only use the `randomizeClientPort` field as a workaround for some [firewall devices][kb-firewalls] after consulting with [Tailscale Support][co-contact-support].
+> You should only use the `randomizeClientPort` field as a workaround for some [firewall devices][docs-firewalls] after consulting with [Tailscale Support][co-contact-support].
 
-Setting the `randomizeClientPort` field to `true` makes devices use a random port for [WireGuard][kb-wireguard] traffic rather than the default static port `41641`.
+Setting the `randomizeClientPort` field to `true` makes devices use a random port for [WireGuard][docs-wireguard] traffic rather than the default static port `41641`.
 
 [ar-acls]: #acls
 
@@ -967,6 +1075,8 @@ Setting the `randomizeClientPort` field to `true` makes devices use a random por
 
 [ar-nodeattrs]: #nodeattrs
 
+[ar-object-syntax]: #recommended-syntax-for-postures
+
 [ar-postures]: #postures
 
 [ar-randomizeclientport]: #randomizeclientport
@@ -979,8 +1089,6 @@ Setting the `randomizeClientPort` field to `true` makes devices use a random por
 
 [ar-tag-owners]: #tag-owners
 
-[ar-tailscale-ssh]: #ssh
-
 [ar-tests]: #tests
 
 [bl-rbac-meant-to-be]: /blog/rbac-like-it-was-meant-to-be
@@ -989,79 +1097,83 @@ Setting the `randomizeClientPort` field to `true` makes devices use a random por
 
 [co-pricing]: /pricing
 
-[kb-4via6-subnets]: /docs/features/subnet-routers/4via6-subnets
+[docs-4via6-subnets]: /docs/features/subnet-routers/4via6-subnets
 
-[kb-access-control]: /docs/features/access-control
+[docs-access-control]: /docs/features/access-control
 
-[kb-acls]: /docs/features/access-control/acls
+[docs-acls]: /docs/features/access-control/acls
 
-[kb-app-connectors]: /docs/features/app-connectors
+[docs-app-connectors]: /docs/features/app-connectors
 
-[kb-app-connectors-best-practices]: /docs/reference/best-practices/app-connectors
+[docs-app-connectors-best-practices]: /docs/reference/best-practices/app-connectors
 
-[kb-custom-derp-servers]: /docs/reference/derp-servers/custom-derp-servers
+[docs-custom-derp-servers]: /docs/reference/derp-servers/custom-derp-servers
 
-[kb-device-posture]: /docs/features/device-posture
+[docs-device-posture]: /docs/features/device-posture
 
-[kb-device-posture-device-posture-attributes]: /docs/features/device-posture#device-posture-attributes
+[docs-device-posture-device-posture-attributes]: /docs/features/device-posture/postures-and-attributes#device-posture-attributes
 
-[kb-device-posture-device-posture-conditions]: /docs/features/device-posture#device-posture-conditions
+[docs-device-posture-device-posture-conditions]: /docs/features/device-posture/postures-in-access-rules
 
-[kb-exit-nodes]: /docs/features/exit-nodes
+[docs-device-posture-monitoring]: /docs/features/device-posture/monitoring-postures
 
-[kb-exit-nodes-advertise-exit-node]: /docs/features/exit-nodes#advertise-a-device-as-an-exit-node
+[docs-exit-nodes]: /docs/features/exit-nodes
 
-[kb-firewalls]: /docs/integrations/firewalls
+[docs-exit-nodes-advertise-exit-node]: /docs/features/exit-nodes/configure#advertise-a-device-as-an-exit-node
 
-[kb-funnel]: /docs/features/tailscale-funnel
+[docs-exit-nodes-grant-access]: /docs/features/exit-nodes/configure#grant-access-to-use-the-exit-node
 
-[kb-grants]: /docs/features/access-control/grants
+[docs-firewalls]: /docs/integrations/firewalls
 
-[kb-invite-any-user]: /docs/features/sharing/how-to/invite-any-user
+[docs-funnel]: /docs/features/tailscale-funnel
 
-[kb-ipsets]: /docs/features/tailnet-policy-file/ip-sets
+[docs-grants]: /docs/features/access-control/grants
 
-[kb-nextdns]: /docs/integrations/nextdns
+[docs-invite-any-user]: /docs/features/sharing/how-to/invite-any-user
 
-[kb-sharing]: /docs/features/sharing
+[docs-ipsets]: /docs/features/tailnet-policy-file/ip-sets
 
-[kb-subnets]: /docs/features/subnet-routers
+[docs-nextdns]: /docs/integrations/nextdns
 
-[kb-subnets-subnet-router]: /docs/features/subnet-routers#connect-to-tailscale-as-a-subnet-router
+[docs-sharing]: /docs/features/sharing
 
-[kb-tags]: /docs/features/tags
+[docs-subnets]: /docs/features/subnet-routers
 
-[kb-tags-defining-a-tag]: /docs/features/tags#define-a-tag
+[docs-subnets-subnet-router]: /docs/features/subnet-routers#connect-to-tailscale-as-a-subnet-router
 
-[kb-tags-tag-a-device]: /docs/features/tags#apply-a-tag-to-a-device
+[docs-tags]: /docs/features/tags
 
-[kb-tailscale-services]: /docs/features/tailscale-services
+[docs-tags-defining-a-tag]: /docs/features/tags#define-a-tag
 
-[kb-tailscale-ssh]: /docs/features/tailscale-ssh
+[docs-tags-tag-a-device]: /docs/features/tags#apply-a-tag-to-a-device
 
-[kb-tailscale-ssh-check-mode]: /docs/features/tailscale-ssh#configure-tailscale-ssh-with-check-mode
+[docs-tailscale-services]: /docs/features/tailscale-services
 
-[kb-tailscale-ssh-ssh-access-rules]: /docs/features/tailscale-ssh#ssh-access-rules-in-default-acl
+[docs-tailscale-ssh]: /docs/features/tailscale-ssh
 
-[kb-targets-autogroups]: /docs/reference/targets-and-selectors#autogroups
+[docs-tailscale-ssh-check-mode]: /docs/features/tailscale-ssh#configure-tailscale-ssh-with-check-mode
 
-[kb-troubleshooting-cgnat-conflicts]: /docs/reference/troubleshooting/network-configuration/cgnat-conflicts
+[docs-tailscale-ssh-ssh-access-rules]: /docs/features/tailscale-ssh#ssh-access-rules-in-default-acl
 
-[kb-user-group-provisioning-sync-groups]: /docs/features/user-group-provisioning#syncing-group-membership
+[docs-targets-autogroups]: /docs/reference/targets-and-selectors#autogroups
 
-[kb-user-roles-admin]: /docs/reference/user-roles#admin
+[docs-troubleshooting-cgnat-conflicts]: /docs/reference/troubleshooting/network-configuration/cgnat-conflicts
 
-[kb-user-roles-auditor]: /docs/reference/user-roles#auditor
+[docs-user-group-provisioning-sync-groups]: /docs/features/user-group-provisioning#syncing-group-membership
 
-[kb-user-roles-billing-admin]: /docs/reference/user-roles#billing-admin
+[docs-user-roles-admin]: /docs/reference/user-roles#admin
 
-[kb-user-roles-it-admin]: /docs/reference/user-roles#it-admin
+[docs-user-roles-auditor]: /docs/reference/user-roles#auditor
 
-[kb-user-roles-network-admin]: /docs/reference/user-roles#network-admin
+[docs-user-roles-billing-admin]: /docs/reference/user-roles#billing-admin
 
-[kb-user-roles-owner]: /docs/reference/user-roles#owner
+[docs-user-roles-it-admin]: /docs/reference/user-roles#it-admin
 
-[kb-wireguard]: /docs/concepts/wireguard
+[docs-user-roles-network-admin]: /docs/reference/user-roles#network-admin
+
+[docs-user-roles-owner]: /docs/reference/user-roles#owner
+
+[docs-wireguard]: /docs/concepts/wireguard
 
 [xt-ansible]: https://ansible.com
 

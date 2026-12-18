@@ -26,6 +26,22 @@ always showing the exact command and waiting for your yes:
 Dependencies: `bash`, `curl`, `jq`, `git` (install only), and `ssh` for host
 work. That's all.
 
+`SKILL.md` holds the rules that apply every time (gotchas, credentials, the
+golden rule or the policy workflow, a symptom table). The runbooks live in
+`references/runbook-*.md` and are read only when the symptom table sends
+Claude there, so a session that only polls a task does not carry them.
+
+## Other clients
+
+The skill folders follow the open Agent Skills layout, so another client that
+reads `SKILL.md` can use them. What carries over:
+
+| Client | What works |
+|---|---|
+| Claude Code | Everything, hooks included (plugin or `install.sh`). |
+| Codex, Cursor, other Agent Skills clients | The skills and the scripts. No hooks: the guard does not run. Set the skill folder path where a script is named: the `${CLAUDE_SKILL_DIR}` variable is a Claude Code feature, so run `scripts/<name>.sh` relative to the skill's folder. `disable-model-invocation` and `hooks` in the frontmatter are Claude Code keys that these clients may ignore: the `homelab` hub may then load on its own. |
+| claude.ai | Not suitable: the skills need a shell to run the scripts and `ssh`. |
+
 ## Install
 
 ### Method 1 — one command
@@ -42,8 +58,9 @@ bash claude-homelab-skills/install.sh
 ```
 
 Both copy the three skills (`proxmox-ops`, `tailscale-ops`, `homelab`) to
-`~/.claude/skills/`, and the canonical `setup.sh` to
-`~/.config/claude-homelab/setup.sh`.
+`~/.claude/skills/`, the canonical `setup.sh` to
+`~/.config/claude-homelab/setup.sh`, and the guard hook script to
+`~/.config/claude-homelab/guard.sh` (see [Guard hooks](#guard-hooks)).
 
 **Update** = re-run either method — old copies are replaced cleanly,
 credentials untouched. Coming from 0.1.x, it also removes the old
@@ -58,6 +75,84 @@ credentials untouched. Coming from 0.1.x, it also removes the old
 
 Use one method, not the plugin and `install.sh` together. Plugin users
 upgrading from 0.1.x: see the upgrade note in [CHANGELOG.md](CHANGELOG.md).
+
+## Guard hooks
+
+The skills are instructions; Claude can still get a command wrong. The pack
+adds a `PreToolUse` hook on Claude Code's Bash tool,
+`skills/proxmox-ops/scripts/guard.sh`, that reads each command before it
+runs. It never runs the command, opens no connection and reads no
+credential.
+
+| The command contains | The hook |
+|---|---|
+| `qm`/`pct` `destroy`, `rollback`, `delsnapshot`; `qmrestore` or `pct restore` with `--force`; `pvesm free`; `pvesh delete`; `pvesh create …/snapshot/<name>/rollback` | asks: confirm a backup or snapshot of this guest exists and was checked |
+| `curl` with method `DELETE` on `/api2/json/nodes/<node>/qemu\|lxc/<id>` (`<id>` written out or a shell variable: `$VMID`, `${VMID}`, `"$id"`), or `POST` (explicit, or implied by `-d`) on `…/qemu\|lxc/<id>/snapshot/<name>/rollback` | asks: same reason |
+| `vzdump … --remove 1`; `curl` with method `DELETE` on `/api2/json/nodes/<node>/storage/<storage>/content/<volume>` | asks: the backups it deletes must not be the only good copy |
+| `pveum` with `delete`/`remove` (users, tokens, ACLs) | asks: another admin login must still work |
+| `tailscale down`, `tailscale logout`, `tailscale up --reset` | asks: another way into the node must be ready |
+| `POST`/`PUT` to `/api/v2/tailnet/<tailnet>/acl` (not `/acl/validate`) | asks unless `validate-policy.sh` passed this exact file (same SHA-256) in the last 30 minutes, and when there is no `If-Match` header; an inline body always asks |
+| two or more of `qm`/`pct` `set`, `destroy`, `stop`, `shutdown`, `reboot`, `start`, `migrate`, `rollback`, `resize` | refuses: one write per command |
+| anything else, including reads | stays silent; the normal permission flow decides |
+
+"Asks" means Claude Code shows its permission prompt with the reason and a
+source label (`[plugin:homelab-ops]` or `[skill]`); you decide. In a
+non-interactive run (`claude -p`) nobody can answer, so the call is refused
+and Claude reads the reason instead.
+
+The hook splits the command on `&&`, `||`, `;`, `|`, `&`, parentheses and
+newlines, removes quotes, and skips `sudo`, `env`, variable assignments,
+`timeout`, `nohup` and full paths such as `/usr/sbin/qm`. It follows the
+quoted command of `ssh host '…'` (with `ssh` options before and after the
+host skipped: `ssh pve -t qm destroy 100` is seen), `bash -c`/`sh -c`,
+`eval`, `pct exec <id> --` and `qm guest exec <id> --` (the words after the
+id stay whole, so `sh -c "tailscale logout"` is seen), the here-document fed
+to `ssh` or a shell, and `$( )` or backticks. It reads `curl` options in
+the usual spellings: combined short options (`-sX DELETE`, `-ksSX DELETE`,
+`-sSd @file`), a value attached to its letter (`-XDELETE`, `-d@file`), and
+`--name=value` (`--request=DELETE`, `--data-binary=@file`); `-d`, `--data*`,
+`--json` and `-F` without `-X` mean `POST`, `-T` means `PUT`, `-G` keeps
+`GET`. Words inside quotes are arguments, so `grep "qm destroy" notes.md`
+and a commit message that mentions a command pass silently. `qm destroy
+--help` asks too: the hook does not read option meanings.
+
+`validate-policy.sh` records each file it passes as
+`${TMPDIR:-/tmp}/claude-homelab/validated/<sha256>`. The hook resolves
+`--data-binary @file` (or `-d @file`, `-T file`) against the session's
+working directory and looks for that marker. A file edited after validation,
+a marker older than 30 minutes, or a file that lives on another host (inside
+`ssh '…'`) all lead to the prompt.
+
+**How it is wired.** Plugin install: `hooks/hooks.json` runs the script for
+every Bash call while the plugin is enabled. `install.sh`: the `proxmox-ops`
+and `tailscale-ops` frontmatter declares the hook, which runs the copy at
+`~/.config/claude-homelab/guard.sh`; a frontmatter hook starts only once the
+skill has been used in the session, so a destructive command typed before
+any homelab skill loaded is not checked. In a plugin install that copy is
+absent and the frontmatter hook does nothing, so the check never runs twice.
+With both installs (plugin and `install.sh`), it runs twice and asks twice;
+`status.sh` (the `/homelab` hub) says so, and says when the copy differs from
+the skill's `guard.sh` (an older install: run `install.sh` again).
+
+**Limits.**
+
+- Hooks exist only in Claude Code. Other Agent Skills clients get the skills
+  and scripts without the guard.
+- Not inspected: a script written to a file and then run
+  (`bash cleanup.sh`); code run by another interpreter (`python -c`,
+  `perl -e`, `node -e`); shell functions and aliases defined elsewhere, such
+  as in your shell profile (the hook sees the name, not the body); a command built from variables (`$Q destroy`); an API call
+  made with another HTTP client than `curl` (`wget`, `http`, a script);
+  `curl` options read from a `-K`/`--config` file; the `/api2/extjs/` API
+  path (the rules match `/api2/json/`); commands piped into a shell or into
+  `ssh` (`echo "qm destroy 100" | bash`); commands run through `setsid`,
+  `find -exec`, `flock`, `script -c` or `parallel`; `tailscale up
+  --force-reauth`.
+- The hook needs `jq`. Without it, it reports an error and checks nothing.
+  It has 10 seconds; past that, Claude Code drops its answer and the normal
+  permission flow decides.
+- It reduces risk; it does not replace backups, or a least-privilege token
+  that cannot destroy anything in the first place.
 
 ## Creating the tokens
 
@@ -153,6 +248,8 @@ Conversation history is not a secret store.
 | `/homelab` unknown | The `homelab` skill is missing: re-run install.sh, or check the plugin is installed and enabled. |
 | Every skill listed twice | Both install.sh and the plugin are installed. Remove one. |
 | `jq: command not found` | `brew install jq` / `apt install jq`. |
+| `homelab guard: jq not found` after Bash calls | The guard hook cannot check commands without `jq`; install it. |
+| A policy apply asks although you validated | The file changed after validation, the validation is older than 30 minutes, or `validate-policy.sh` ran with a different `TMPDIR`. Validate the exact file again, then apply. |
 | setup.sh test succeeds but Claude gets 401 | Two different credential sources — check env vars aren't overriding the file (or vice versa). |
 
 ## Uninstall
@@ -161,9 +258,10 @@ Conversation history is not a secret store.
 bash uninstall.sh
 ```
 
-Removes the three skills (and the 0.1.x `/homelab` command file if present),
-then asks before deleting `~/.config/claude-homelab` (that one holds your
-credentials). Manual equivalent:
+Removes the three skills, the guard hook copy
+(`~/.config/claude-homelab/guard.sh`) and the 0.1.x `/homelab` command file
+if present, then asks before deleting `~/.config/claude-homelab` (that one
+holds your credentials). Manual equivalent:
 
 ```bash
 rm -rf ~/.claude/skills/tailscale-ops ~/.claude/skills/proxmox-ops \

@@ -1,0 +1,1 @@
+{"_imitates":"Tailscale API v2 response shape (hand-written, not recorded from a tailnet)","devices":[{"name":"host1.tailnet-name.ts.net","hostname":"host1"},{"name":"host2.tailnet-name.ts.net","hostname":"host2"}]}

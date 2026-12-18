@@ -1,0 +1,1 @@
+{"_imitates":"Tailscale API v2 response shape (hand-written, not recorded from a tailnet)","message":"policy validation failed","data":[{"user":"admin@example.com","errors":["unknown group: group:ops"],"warnings":[]}]}

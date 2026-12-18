@@ -1,0 +1,17 @@
+{
+  "description": "homelab-ops guard: asks before destructive Proxmox and Tailscale commands, denies chained Proxmox writes",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/skills/proxmox-ops/scripts/guard.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

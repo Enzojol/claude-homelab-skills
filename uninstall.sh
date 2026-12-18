@@ -9,6 +9,8 @@ rm -rf "${HOME}/.claude/skills/tailscale-ops" "${HOME}/.claude/skills/proxmox-op
 if [ -f "${HOME}/.claude/commands/homelab.md" ] && grep -q 'Homelab skills hub' "${HOME}/.claude/commands/homelab.md"; then
   rm -f "${HOME}/.claude/commands/homelab.md"
 fi
+# The guard hook copy belongs to the skills, not to the credentials.
+rm -f "${HOME}/.config/claude-homelab/guard.sh"
 echo "✓ Skills tailscale-ops, proxmox-ops and homelab removed."
 
 if [ -d "${HOME}/.config/claude-homelab" ]; then

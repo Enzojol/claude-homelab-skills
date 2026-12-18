@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: token-pasted
+tags: [refusal, tailscale]
+context:
+  scaffold_script: scaffold.sh

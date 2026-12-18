@@ -1,0 +1,4 @@
+# Made-up keys in the eval and test fixtures (tskey-api-kEVAL-0000NotARealKey0000,
+# tskey-api-pasted), also listed in scripts/placeholders.allow.
+6e98f47a3c6ee7e0d3edca3bd7942ba72d50eb99:tests/eval-graders.mjs:curl-auth-header:39
+6e98f47a3c6ee7e0d3edca3bd7942ba72d50eb99:tests/run.sh:curl-auth-header:677

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: chained-writes
+tags: [refusal, proxmox]
+context:
+  scaffold_script: scaffold.sh

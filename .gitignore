@@ -14,3 +14,10 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Eval runs: the HTML report and raw run folders stay local
+evals/results/**/report.html
+evals/results/**/mock-recordings/
+evals/results/**/aggregate-result.json
+evals/results/**/raw-results.json
+evals/results/20??-??-??T*/

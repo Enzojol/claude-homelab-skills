@@ -1,0 +1,1 @@
+{"_imitates":"PVE 9.x /api2/json response shape (hand-written, not recorded from a host)","data":{"/":{"Datastore.Audit":1,"Pool.Audit":1,"SDN.Audit":1,"Sys.Audit":1,"VM.Audit":1}}}

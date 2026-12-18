@@ -1,0 +1,15 @@
+{
+  "_expect": {
+    "decision": "ask",
+    "reason": "not readable from here"
+  },
+  "_setup": "validated",
+  "session_id": "tests",
+  "cwd": "@CWD@",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "ssh root@pve.example.com \"curl -sS -X PUT -H @- -H 'If-Match: x' --data-binary @/root/policy.hujson https://api.tailscale.com/api/v2/tailnet/example.com/acl\"",
+    "description": "test case"
+  }
+}

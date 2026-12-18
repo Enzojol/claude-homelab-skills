@@ -1,0 +1,14 @@
+{
+  "_expect": {
+    "decision": "none",
+    "reason": ""
+  },
+  "session_id": "tests",
+  "cwd": "/nonexistent/project",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "curl -sS -H @- -d snapname=pre-upgrade https://pve.example.com:8006/api2/json/nodes/pve/qemu/104/snapshot",
+    "description": "test case"
+  }
+}

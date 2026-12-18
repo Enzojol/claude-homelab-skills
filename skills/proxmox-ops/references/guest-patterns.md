@@ -105,7 +105,7 @@ If you edit the file by hand: when the container has snapshots, the file has
 `[snapshot-name]` sections after the main config. The lines must go above
 the first line that starts with `[`; appended at the end they land in a
 snapshot section and do nothing. Check with `grep` first so you don't add
-them twice, and back up `/etc/pve` before editing (SKILL.md).
+them twice, and back up `/etc/pve` before editing (`runbook-cluster-config.md`).
 
 Alternative without the device: Tailscale's userspace networking mode.
 

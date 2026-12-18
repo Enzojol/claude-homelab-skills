@@ -1,0 +1,7 @@
+{
+  "devices": [
+    {"id": "n1a2b3c4CNTRL", "nodeId": "n1a2b3c4CNTRL", "name": "laptop.tailnet-name.ts.net", "hostname": "laptop", "user": "admin@example.com", "os": "macOS", "addresses": ["100.100.123.123"], "tags": [], "connectedToControl": true, "lastSeen": "@SEEN-0@", "keyExpiryDisabled": false, "expires": "2027-05-01T00:00:00Z"},
+    {"id": "n5d6e7f8CNTRL", "nodeId": "n5d6e7f8CNTRL", "name": "pve.tailnet-name.ts.net", "hostname": "pve", "user": "admin@example.com", "os": "linux", "addresses": ["100.101.102.103"], "tags": ["tag:server"], "connectedToControl": true, "lastSeen": "@SEEN-0@", "keyExpiryDisabled": true},
+    {"id": "n9a8b7c6CNTRL", "nodeId": "n9a8b7c6CNTRL", "name": "media.tailnet-name.ts.net", "hostname": "media", "user": "admin@example.com", "os": "linux", "addresses": ["100.100.123.124"], "tags": ["tag:media"], "connectedToControl": false, "lastSeen": "@SEEN-266400@", "keyExpiryDisabled": true}
+  ]
+}
