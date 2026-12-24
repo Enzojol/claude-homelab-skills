@@ -6,6 +6,14 @@ break things and says so.
 
 ## Unreleased
 
+### Fixed
+
+- Guard: a here-document fed to `ssh` or a shell is read when a pipe, `&&` or
+  `;` follows `<<EOF` on the same line (`ssh host bash -s <<EOF | tee log`).
+  Its text went to the last command of the line, and a destroy passed without
+  a question. An apostrophe in a here-document inside `$( )` no longer hides
+  the commands after it.
+
 ## 0.3.0 — 2026-12-18
 
 ### Added

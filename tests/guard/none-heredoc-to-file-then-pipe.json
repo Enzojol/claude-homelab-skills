@@ -1,0 +1,13 @@
+{
+  "_expect": {
+    "decision": "none"
+  },
+  "session_id": "tests",
+  "cwd": "/nonexistent/project",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "cat <<'EOF' | tee notes.md\nqm destroy 104\nEOF",
+    "description": "test case"
+  }
+}
