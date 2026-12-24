@@ -16,7 +16,8 @@ write per command. Commands assume a Debian-based PVE 9 node.
   and the policy uses `check`, the call prints
   `# Tailscale SSH requires an additional check.` and a login URL, then waits.
   Show the URL, ask the user to approve, wait; don't retry in a loop. Options
-  for unattended access: tailscale-ops, "Tailscale SSH and agents".
+  for unattended access: tailscale-ops,
+  `references/runbook-tailscale-ssh.md`.
 - **`Permission denied (publickey)` on the LAN address** while Tailscale SSH
   works: the node has no authorised key for this client. That is a choice to
   confirm with the user, not a fault to fix silently.
@@ -119,8 +120,8 @@ In this order, and say what each step showed:
    530 with error 1033 means no healthy `cloudflared` is connected: the host,
    or the guest running the connector, is down or offline. The application is
    not the first suspect. A plain timeout points at the network or the host.
-2. **This client.** Is Tailscale running here (tailscale-ops, runbook step
-   0)? If not, nothing tailnet-side can be judged.
+2. **This client.** Is Tailscale running here (tailscale-ops,
+   `references/runbook-connectivity.md`, step 0)? If not, nothing tailnet-side can be judged.
 3. **Tailnet view.** `tailscale status`: the node and all its guests
    `offline, last seen <time>` with about the same time = the host went down
    or lost its network then.
