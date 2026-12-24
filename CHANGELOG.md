@@ -13,6 +13,10 @@ break things and says so.
   Its text went to the last command of the line, and a destroy passed without
   a question. An apostrophe in a here-document inside `$( )` no longer hides
   the commands after it.
+- Guard: it also asks for long options written with one dash (`-force`,
+  `-remove 1`), for `pveum acldel`, and for the Tailscale command inside the
+  macOS app.
+- proxmox-ops: two pointers to tailscale-ops named sections that had moved.
 
 ## 0.3.0 — 2026-12-18
 

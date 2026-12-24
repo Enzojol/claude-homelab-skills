@@ -352,15 +352,16 @@ function classify(segs, depth,   ns, sg, q, w, nw, i, c, cmd, sub1, k, a2, m, ur
       continue
     }
     if (cmd == "pveum") {
-      for (k = i + 1; k <= nw; k++) if (w[k] ~ /^(delete|remove|del|userdel|groupdel|roledel)$/) { find("ASK", "access", "pveum " join(w, i + 1, k)); break }
+      for (k = i + 1; k <= nw; k++) if (w[k] ~ /^(delete|remove|del|userdel|groupdel|roledel|acldel)$/) { find("ASK", "access", "pveum " join(w, i + 1, k)); break }
       continue
     }
     if (cmd == "vzdump") {
       for (k = i + 1; k <= nw; k++)
-        if ((w[k] == "--remove" && w[k + 1] ~ /^(1|yes|true)$/) || w[k] ~ /^--remove=(1|yes|true)$/) { find("ASK", "prune", "vzdump --remove 1"); break }
+        if ((w[k] ~ /^--?remove$/ && w[k + 1] ~ /^(1|yes|true|on)$/) || w[k] ~ /^--?remove=(1|yes|true|on)$/) { find("ASK", "prune", "vzdump --remove 1"); break }
       continue
     }
-    if (cmd == "tailscale") {
+    # Tailscale: the name inside the macOS app
+    if (cmd == "tailscale" || cmd == "Tailscale") {
       for (k = i + 1; k <= nw && w[k] ~ /^-/; k++) if (w[k] == "--socket") k++
       if (w[k] == "down" || w[k] == "logout") find("ASK", "lockout", "tailscale " w[k])
       else if (w[k] == "up") {
@@ -422,7 +423,8 @@ function ssh_opts(w, nw, k,   x) {
 }
 function restore_force(w, nw, from, what,   k) {
   for (k = from; k <= nw; k++)
-    if ((w[k] == "--force" && w[k + 1] !~ /^(0|no|false)$/) || w[k] ~ /^--force=(1|yes|true)$/) { find("ASK", "backup", what); return }
+    # Proxmox takes long options with one dash or two
+    if ((w[k] ~ /^--?force$/ && w[k + 1] !~ /^(0|no|false|off)$/) || w[k] ~ /^--?force=(1|yes|true|on)$/) { find("ASK", "backup", what); return }
 }
 # curl_opt(option, value): what one curl option says about the request
 function curl_opt(o, v) {
