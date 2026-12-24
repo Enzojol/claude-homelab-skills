@@ -1,6 +1,7 @@
 {
   "_expect": {
-    "decision": "none"
+    "decision": "none",
+    "reason": ""
   },
   "session_id": "tests",
   "cwd": "/nonexistent/project",
