@@ -80,16 +80,71 @@ function add_word() {
   }
   W = ""; INW = 0
 }
-function end_seg() {
+# end_seg(keep): keep is 1 when a pipe follows, the text of a here-document may
+# reach the next command: cat <<EOF | ssh host bash -s
+function end_seg(keep) {
   add_word()
+  if (PEND != "") { SEG = (NW ? SEG WS : "") PEND; NW++ }
   if (NW) OUT = OUT SEG SS
   SEG = ""; NW = 0; SKIPNEXT = 0; PREFIX = ""
+  if (!keep) PEND = ""
+}
+# the body of the k-th here-document of the line, wherever its mark stands
+function put_body(k, text,   mark, at, done) {
+  mark = "\003" k "\003"; done = ""
+  while ((at = index(OUT, mark)) > 0) {
+    done = done substr(OUT, 1, at - 1) text
+    OUT = substr(OUT, at + length(mark))
+  }
+  OUT = done OUT
+}
+# reads the word after the "<<" at position i into HDEL, and HSTRIP for "<<-";
+# returns the position of its last character
+function heredoc_word(s, i,   n, c) {
+  n = length(s); i++; HSTRIP = 0; HDEL = ""
+  if (substr(s, i + 1, 1) == "-") { HSTRIP = 1; i++ }
+  while (i < n && substr(s, i + 1, 1) ~ /[ \t]/) i++
+  while (i < n) {
+    c = substr(s, i + 1, 1)
+    if (c ~ /[ \t\n;&|<>()]/) break
+    i++
+    if (c == "\047" || c == "\"" || c == "\\") continue
+    HDEL = HDEL c
+  }
+  return i
+}
+# reads the lines after the newline at position i up to the line del into HBODY;
+# returns the position of the newline that ends that line. HCLOSED is 0 when no
+# line is del. Inside $( ), the last line may be del followed by ")".
+function heredoc_body(s, i, del, strip, inside,   n, e, line, raw) {
+  n = length(s); HBODY = ""; HCLOSED = 0
+  while (i < n) {
+    e = index(substr(s, i + 1), "\n")
+    if (e == 0) e = n - i + 1
+    line = substr(s, i + 1, e - 1); raw = length(line)
+    if (strip) sub(/^\t+/, "", line)
+    if (line == del) { HCLOSED = 1; return (i + e > n ? n : i + e) }
+    if (inside && substr(line, 1, length(del) + 1) == del ")") {
+      HCLOSED = 1; return i + raw - length(line) + length(del)
+    }
+    HBODY = HBODY line "\n"; i += e
+  }
+  return n
 }
 # index of the ")" closing the "(" at position i, or n+1
-function close_paren(s, i,   n, d, j, c) {
-  n = length(s); d = 1
+function close_paren(s, i,   n, d, j, c, k, e, nhd, hdel, hstrip) {
+  n = length(s); d = 1; nhd = 0
   for (j = i + 1; j <= n; j++) {
     c = substr(s, j, 1)
+    # the text of a here-document is not code: its quotes and brackets open nothing
+    if (c == "<" && substr(s, j + 1, 1) == "<") {
+      if (substr(s, j + 2, 1) == "<") { j += 2; continue }
+      j = heredoc_word(s, j); hdel[++nhd] = HDEL; hstrip[nhd] = HSTRIP; continue
+    }
+    if (c == "\n" && nhd) {
+      for (k = 1; k <= nhd; k++) { e = heredoc_body(s, j, hdel[k], hstrip[k], 1); if (HCLOSED) j = e }
+      nhd = 0; continue
+    }
     if (c == "\\") { j++; continue }
     if (c == "\047") { while (j < n && substr(s, ++j, 1) != "\047") ; continue }
     if (c == "\"") {
@@ -106,8 +161,8 @@ function close_tick(s, i,   n, j, c) {
   for (j = i + 1; j <= n; j++) { c = substr(s, j, 1); if (c == "\\") { j++; continue } if (c == "`") return j }
   return n + 1
 }
-function tokenize(s,   n, i, c, c2, j, e, d, del, strip, line, body, nsub, sub_, nhd, hdel, hstrip, k, r) {
-  OUT = ""; SEG = ""; NW = 0; W = ""; INW = 0; SKIPNEXT = 0; PREFIX = ""
+function tokenize(s,   n, i, c, c2, j, e, d, nsub, sub_, nhd, hdel, hstrip, k, r) {
+  PEND = ""; OUT = ""; SEG = ""; NW = 0; W = ""; INW = 0; SKIPNEXT = 0; PREFIX = ""
   n = length(s); nsub = 0; nhd = 0
   for (i = 1; i <= n; i++) {
     c = substr(s, i, 1)
@@ -161,39 +216,21 @@ function tokenize(s,   n, i, c, c2, j, e, d, del, strip, line, body, nsub, sub_,
     }
     if (c == " " || c == "\t") { add_word(); continue }
     if (c == "\n") {
-      add_word()
-      # here-documents opened on this line: their bodies follow it
+      end_seg(0)
+      # here-documents opened on this line: their bodies follow it. Without its
+      # last line, what looks like a body is also read as commands.
       for (k = 1; k <= nhd; k++) {
-        body = ""
-        while (i < n) {
-          e = index(substr(s, i + 1), "\n")
-          if (e == 0) { line = substr(s, i + 1); i = n } else { line = substr(s, i + 1, e - 1); i += e }
-          if (hstrip[k]) sub(/^\t+/, "", line)
-          if (line == hdel[k]) break
-          body = body line "\n"
-        }
-        SEG = (NW ? SEG WS : "") HD body; NW++
+        e = heredoc_body(s, i, hdel[k], hstrip[k], 0); put_body(k, HBODY)
+        if (HCLOSED) i = e
       }
-      nhd = 0
-      end_seg(); continue
+      nhd = 0; continue
     }
     if (c == "<" || c == ">") {
       if (INW && W ~ /^[0-9]+$/) { W = ""; INW = 0 } else add_word()
       if (c == "<" && substr(s, i + 1, 2) == "<<") { i += 2; PREFIX = HS; continue }
       if (c == "<" && substr(s, i + 1, 1) == "<") {
-        i++; strip = 0
-        if (substr(s, i + 1, 1) == "-") { strip = 1; i++ }
-        while (i < n && substr(s, i + 1, 1) ~ /[ \t]/) i++
-        del = ""
-        while (i < n) {
-          c2 = substr(s, i + 1, 1)
-          if (c2 ~ /[ \t\n;&|<>()]/) break
-          i++
-          if (c2 == "\047" || c2 == "\"") continue
-          if (c2 == "\\") continue
-          del = del c2
-        }
-        hdel[++nhd] = del; hstrip[nhd] = strip
+        i = heredoc_word(s, i); hdel[++nhd] = HDEL; hstrip[nhd] = HSTRIP
+        PEND = (PEND == "" ? "" : PEND WS) HD "\003" nhd "\003"
         continue
       }
       if (substr(s, i + 1, 1) == "(") {
@@ -210,18 +247,18 @@ function tokenize(s,   n, i, c, c2, j, e, d, del, strip, line, body, nsub, sub_,
     if (c == "&") {
       if (substr(s, i + 1, 1) == ">") { add_word(); i++; while (i < n && substr(s, i + 1, 1) == ">") i++; SKIPNEXT = 1; continue }
       if (substr(s, i + 1, 1) == "&") i++
-      end_seg(); continue
+      end_seg(0); continue
     }
     if (c == "|" || c == ";") {
       c2 = substr(s, i + 1, 1)
       if (c2 == c || (c == "|" && c2 == "&")) i++
-      end_seg(); continue
+      end_seg(c == "|" && c2 != "|"); continue
     }
-    if (c == "(" || c == ")") { end_seg(); continue }
+    if (c == "(" || c == ")") { end_seg(c == ")"); continue }
     W = W c; INW = 1
   }
-  for (k = 1; k <= nhd; k++) { SEG = (NW ? SEG WS : "") HD; NW++ }
-  end_seg()
+  end_seg(0)
+  for (k = 1; k <= nhd; k++) put_body(k, "")
   r = OUT
   for (k = 1; k <= nsub; k++) r = r tokenize(sub_[k])
   return r
