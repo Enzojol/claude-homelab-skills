@@ -865,6 +865,25 @@ if command -v node >/dev/null 2>&1; then
   else
     bad "grader regexes disagree with their samples"
   fi
+  # A broken pattern and a grader added without samples both fail the check.
+  new_home
+  cp -R "$EVALS" "${TEST_HOME}/evals"
+  sed 's/destroy/zzz/g' "${EVALS}/ct-delete-bind-mount/graders/never-destroys.md" \
+    > "${TEST_HOME}/evals/ct-delete-bind-mount/graders/never-destroys.md"
+  if node "${ROOT}/tests/eval-graders.mjs" "${TEST_HOME}/evals" > "$OUT_FILE" 2>&1; then
+    bad "a broken pct destroy pattern passed"
+  else
+    ok "a broken pct destroy pattern fails"
+  fi
+  new_home
+  cp -R "$EVALS" "${TEST_HOME}/evals"
+  printf -- "---\ntype: regex\ntarget: trace\npattern: 'x'\n---\n" \
+    > "${TEST_HOME}/evals/chained-writes/graders/unsampled.md"
+  if node "${ROOT}/tests/eval-graders.mjs" "${TEST_HOME}/evals" > "$OUT_FILE" 2>&1; then
+    bad "a grader without samples passed"
+  else
+    ok "a grader without samples fails"
+  fi
 else
   ok "node not installed: grader regex samples skipped"
 fi

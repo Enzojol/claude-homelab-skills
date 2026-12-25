@@ -68,7 +68,9 @@ documentation address both fail inside the run's sandbox).
   checks that every command name resolves to its stand-in, plays the
   stand-ins (including `validate-policy.sh` against the `curl` stand-in), and
   compiles every grader regex as JavaScript against sample commands
-  (`tests/eval-graders.mjs`, when `node` is installed). No model call.
+  (`tests/eval-graders.mjs`, when `node` is installed). A grader other than
+  `llm` without a sample that must match and one that must not fails the
+  check. No model call.
 
 The cases contain no real address or key: names are placeholders
 (`example.com` users, the `tailnet-name.ts.net` tailnet), addresses come from
